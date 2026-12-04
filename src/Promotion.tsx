@@ -76,7 +76,7 @@ export default function Promotion({ admin = false, demo = false }: { admin?: boo
   return <main className={`promotion ${admin ? 'promotion-admin' : ''}`}>
     <header className="promo-header"><a href="#inicio"><img src={`${import.meta.env.BASE_URL}images/logo-makari.png`} width="64" height="64" alt="Makari" />Voltar ao site</a><span>Relacionamento Makari</span></header>
     <h1>{admin ? 'Conferência de participações' : 'Ações Makari'}</h1>
-    {demo && <div className="promo-alert"><p>Demonstração — use apenas dados fictícios. Alterações são temporárias.</p><a href={admin ? '#demo' : '#demo-admin'}>{admin ? 'Testar inscrição' : 'Ver painel demonstrativo'}</a></div>}
+    {demo && <div className="promo-alert"><p>Demonstração — use apenas dados fictícios. Alterações são temporárias.</p>{admin && <a href="#demo">Testar inscrição</a>}</div>}
     {message && <p role="alert" className="promo-alert">{message}</p>}
     {!configured && !demo ? <section><h2>Ação em preparação</h2><p>A campanha está sendo preparada. As inscrições serão disponibilizadas com as datas, o prêmio e o regulamento.</p>{admin && <p>O painel aguarda conexão com o banco de dados e a configuração dos usuários autorizados.</p>}<a href="#demo">Conhecer a demonstração com dados fictícios</a></section>
       : admin ? token ? <>
