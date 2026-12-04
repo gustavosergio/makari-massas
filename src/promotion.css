@@ -8,7 +8,9 @@
 .promotion p { margin: 14px 0; line-height: 1.7; }
 .promotion > section { background: white; border: 1px solid #e5dbd1; border-radius: 16px; padding: clamp(22px, 4vw, 48px); }
 .promo-kicker { font: 600 13px Arial, sans-serif; color: var(--promo-red); letter-spacing: .12em; }
-.promo-empty { max-width: 760px; }
+.promotion > .promo-empty { max-width: none; background: var(--promo-red); color: white; border-color: var(--promo-red); }
+.promo-empty .promo-kicker, .promo-empty .promo-link { color: white; }
+.promo-empty .promo-rule { background: #ffffff12; border-color: #ffffff80; }
 .promo-empty h2 { max-width: 520px; font-size: clamp(34px, 5vw, 52px); }
 .promo-rule { background: #f7f2e8; border-left: 3px solid var(--promo-red); padding: 16px 22px; margin: 28px 0; }
 .promo-link { color: var(--promo-red); text-decoration: underline; text-underline-offset: 5px; }
