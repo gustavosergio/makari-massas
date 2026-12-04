@@ -1,0 +1,117 @@
+import React, { useEffect, useState } from 'react'
+import { api, configured, type Campaign, type Entry } from './promotionApi'
+import './promotion.css'
+
+const labels: Record<string, string> = { pending: 'Aguardando conferência', approved: 'Aprovada', rejected: 'Rejeitada', cancelled: 'Cancelada' }
+const sampleCampaign: Campaign = { id: 'demo', title: 'Ação Makari — apresentação', prize: 'A definir com o dono', rules: 'Uma nota de R$ 200 ou mais gera um número após conferência. Cada nota só pode participar uma vez. Prêmio, datas e regulamento final ainda serão definidos.', privacy: 'Esta demonstração usa dados fictícios e não envia inscrições ao banco. Use apenas informações inventadas.', starts_at: '2026-12-01T00:00:00-03:00', ends_at: '2026-12-31T23:59:59-03:00' }
+let sampleEntries: Entry[] = [
+  { id: 'demo-1', company: 'Restaurante Exemplo', cnpj: '00000000000000', phone: '81900000000', invoice: '101', series: '1', purchased_on: '2026-12-04', amount: 1000, status: 'pending', number: null, reason: null, created_at: '2026-12-04T12:00:00Z' },
+  { id: 'demo-2', company: 'Mercado Demonstração', cnpj: '00000000000000', phone: '81900000000', invoice: '102', series: '1', purchased_on: '2026-12-04', amount: 200, status: 'approved', number: 1, reason: 'Compra conferida (exemplo)', created_at: '2026-12-04T12:00:00Z' },
+]
+export default function Promotion({ admin = false, demo = false }: { admin?: boolean; demo?: boolean }) {
+  const [campaign, setCampaign] = useState<Campaign | null>(demo ? sampleCampaign : null)
+  const [entries, setEntries] = useState<Entry[]>(demo ? [...sampleEntries] : [])
+  const [token, setToken] = useState('')
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [receipt, setReceipt] = useState('')
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('')
+  const [participating, setParticipating] = useState(false)
+  const [ready, setReady] = useState(!configured)
+  useEffect(() => {
+    if (demo || !configured || admin) return
+    let active = true
+    api('/rest/v1/rpc/current_campaign', {}).then(rows => { if (active) setCampaign(rows[0] ?? null) })
+      .catch(error => { if (active) setMessage(error.message) }).finally(() => { if (active) setReady(true) })
+    return () => { active = false }
+  }, [admin, demo])
+  async function refresh(access = token) { setEntries(await api('/rest/v1/entries?select=*&order=created_at.desc&limit=1000', undefined, access)) }
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    const form = new FormData(event.currentTarget)
+    setBusy(true); setMessage('')
+    try {
+      if (demo) {
+        if (admin) { setToken('demo'); return }
+        const invoice = String(Number(form.get('invoice')))
+        const series = String(Number(form.get('series')))
+        if (sampleEntries.some(entry => entry.invoice === invoice && entry.series === series)) throw new Error('Nota já cadastrada')
+        const amount = Number(form.get('amount'))
+        if (amount < 200) throw new Error('Compra mínima de R$ 200')
+        const id = crypto.randomUUID()
+        sampleEntries = [...sampleEntries, { id, company: String(form.get('company')), cnpj: String(form.get('cnpj')), phone: String(form.get('phone')), invoice, series, purchased_on: String(form.get('date')), amount, status: 'pending', number: null, reason: null, created_at: new Date().toISOString() }]
+        setReceipt(id); return
+      }
+      if (admin) {
+        const session = await api('/auth/v1/token?grant_type=password', { email: form.get('email'), password: form.get('password') })
+        // Confirm membership on the server before displaying any administration UI.
+        if (!await api('/rest/v1/rpc/is_promo_admin', {}, session.access_token)) throw new Error('Acesso restrito')
+        await refresh(session.access_token)
+        setToken(session.access_token)
+      } else if (campaign) {
+        const result = await api('/rest/v1/rpc/register_entry', {
+          campaign_id: campaign.id, company_name: form.get('company'), company_cnpj: String(form.get('cnpj')).replace(/\D/g, ''),
+          contact_phone: String(form.get('phone')).replace(/\D/g, ''), invoice_number: form.get('invoice'), invoice_series: form.get('series'),
+          purchase_date: form.get('date'), purchase_amount: Number(form.get('amount')), consent: form.get('consent') === 'on',
+        })
+        setReceipt(result)
+      }
+    } catch (error) { setMessage(error instanceof Error ? error.message : 'Falha de conexão. Tente novamente.') }
+    finally { setBusy(false) }
+  }
+  async function review(id: string, decision: string, reason: string) {
+    setBusy(true); setMessage('')
+    if (demo) {
+      sampleEntries = sampleEntries.map(entry => entry.id === id ? { ...entry, status: decision, reason, number: decision === 'approved' ? Math.max(0, ...sampleEntries.map(item => item.number ?? 0)) + 1 : entry.number } : entry)
+      setEntries([...sampleEntries]); setBusy(false); return
+    }
+    try { await api('/rest/v1/rpc/review_entry', { entry_id: id, decision, review_reason: reason }, token); await refresh() }
+    catch (error) { setMessage(error instanceof Error ? error.message : 'Falha de conexão.') }
+    finally { setBusy(false) }
+  }
+  const visible = entries.filter(entry => (!filter || entry.status === filter) && `${entry.company} ${entry.cnpj} ${entry.invoice} ${entry.phone}`.toLowerCase().includes(search.toLowerCase()))
+  return <main className="promotion">
+    <a href="#inicio">Voltar ao site da Makari</a>
+    <h1>{admin ? 'Conferência de participações' : 'Ações Makari'}</h1>
+    {demo && <div className="promo-alert"><p>Demonstração — use apenas dados fictícios. Alterações são temporárias.</p><a href={admin ? '#demo' : '#demo-admin'}>{admin ? 'Testar inscrição' : 'Ver painel demonstrativo'}</a></div>}
+    {message && <p role="alert" className="promo-alert">{message}</p>}
+    {!configured && !demo ? <section><h2>Ação em preparação</h2><p>A campanha está sendo preparada. As inscrições serão disponibilizadas com as datas, o prêmio e o regulamento.</p>{admin && <p>O painel aguarda conexão com o banco de dados e a configuração dos usuários autorizados.</p>}<a href="#demo">Conhecer a demonstração com dados fictícios</a></section>
+      : admin ? token ? <>
+        <div className="promo-toolbar"><button onClick={() => { setToken(''); setEntries([]) }}>Sair</button><span>{entries.length} inscrições carregadas (limite de 1.000)</span></div>
+        <label>Pesquisar empresa, CNPJ, telefone ou nota<input value={search} onChange={e => setSearch(e.target.value)} /></label>
+        <label>Situação<select value={filter} onChange={e => setFilter(e.target.value)}><option value="">Todas</option>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+        <p>Confira a compra no sistema de notas da empresa antes de aprovar. R$ 200 ou mais na mesma nota geram exatamente um número.</p>
+        {visible.map(entry => <article className="promo-entry" key={entry.id}>
+          <h2>{entry.company}</h2><p>CNPJ {entry.cnpj} · Telefone {entry.phone}</p>
+          <p>Nota {entry.invoice} / série {entry.series} · Emissão {entry.purchased_on} · R$ {Number(entry.amount).toFixed(2)}</p>
+          <p>{labels[entry.status]}{entry.number && ` · Número ${entry.number}`}</p>
+          {entry.reason && <p>Motivo registrado — {entry.reason}</p>}
+          <form onSubmit={event => { event.preventDefault(); const data = new FormData(event.currentTarget); void review(entry.id, String(data.get('decision')), String(data.get('reason'))) }}>
+            <label>Decisão<select name="decision"><option value="" disabled>Selecione</option>{entry.status === 'pending' ? <><option value="approved">Aprovar</option><option value="rejected">Rejeitar</option></> : <option value="cancelled">Cancelar participação</option>}</select></label>
+            <label>Motivo da decisão<input name="reason" maxLength={500} required /></label>
+            <button disabled={busy || ['cancelled','rejected'].includes(entry.status)}>Confirmar decisão</button>
+          </form>
+        </article>)}
+      </> : demo ? <button onClick={() => setToken('demo')}>Abrir painel demonstrativo</button> : <form onSubmit={submit}><label>E-mail<input name="email" type="email" autoComplete="username" required /></label><label>Senha<input name="password" type="password" autoComplete="current-password" required /></label><button disabled={busy}>{busy ? 'Entrando…' : 'Entrar no painel'}</button></form>
+      : !ready ? <p role="status">Carregando ação…</p> : !campaign ? <p>Nenhuma ação com inscrições abertas no momento.</p> : receipt ? <section><h2>Inscrição recebida</h2><p>Guarde seu protocolo</p><code>{receipt}</code><p>Sua compra aguarda conferência. O número será liberado após aprovação. O contato será feito pelo telefone informado.</p></section> : <section>
+        <h2>{campaign.title}</h2><p>Prêmio — {campaign.prize}</p>
+        <p>Período — {new Date(campaign.starts_at).toLocaleString('pt-BR')} até {new Date(campaign.ends_at).toLocaleString('pt-BR')}</p>
+        <p>Uma nota de pelo menos R$ 200 gera um número, mesmo que a compra seja de R$ 1.000 ou mais. Cada nota passa por conferência.</p>
+        <details><summary>Regulamento</summary><p className="promo-prewrap">{campaign.rules}</p></details>
+        <details><summary>Privacidade e uso dos dados</summary><p className="promo-prewrap">{campaign.privacy}</p></details>
+        {!participating ? <button onClick={() => setParticipating(true)}>Participar da ação atual</button> : <form onSubmit={submit}>
+          <label>Nome da empresa<input name="company" required minLength={2} maxLength={160} autoComplete="organization" /></label>
+          <label>CNPJ<input name="cnpj" required pattern="[0-9./\\-]{14,18}" maxLength={18} inputMode="numeric" /></label>
+          <label>Telefone para contato, com DDD<input name="phone" type="tel" required minLength={10} maxLength={20} autoComplete="tel" /></label>
+          <label>Número da nota fiscal<input name="invoice" required pattern="[0-9]{1,9}" maxLength={9} inputMode="numeric" /></label>
+          <label>Série da nota<input name="series" required pattern="[0-9]{1,3}" maxLength={3} inputMode="numeric" /></label>
+          <label>Data da compra<input name="date" type="date" required /></label>
+          <label>Valor total da nota (R$)<input name="amount" type="number" required min="200" max="99999999" step="0.01" /></label>
+          <label className="promo-check"><input name="consent" type="checkbox" required />Li e aceito o regulamento e estou ciente do uso dos dados para validar a compra e entrar em contato sobre esta ação.</label>
+          <button disabled={busy}>{busy ? 'Enviando…' : 'Enviar para conferência'}</button>
+        </form>}
+      </section>}
+  </main>
+}
