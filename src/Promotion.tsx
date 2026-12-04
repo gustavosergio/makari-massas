@@ -2,6 +2,22 @@ import React, { useEffect, useState } from 'react'
 import { api, configured, type Campaign, type Entry } from './promotionApi'
 import './promotion.css'
 
+function maskDocument(value: string, business: boolean) {
+  const digits = value.replace(/\D/g, '').slice(0, business ? 14 : 11)
+  return business
+    ? digits.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2}\.\d{3})(\d)/, '$1.$2').replace(/(\.\d{3})(\d)/, '$1/$2').replace(/(\/\d{4})(\d)/, '$1-$2')
+    : digits.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3}\.\d{3})(\d)/, '$1.$2').replace(/(\.\d{3})(\d)/, '$1-$2')
+}
+
+function maskPhone(value: string) {
+  const digits = value.replace(/\D/g, '').slice(0, 11)
+  if (!digits) return ''
+  if (digits.length <= 2) return `(${digits}`
+  const local = digits.slice(2)
+  const split = local.length > 8 ? 5 : 4
+  return `(${digits.slice(0, 2)}) ${local.slice(0, split)}${local.length > split ? `-${local.slice(split)}` : ''}`
+}
+
 const labels: Record<string, string> = { pending: 'Aguardando conferência', approved: 'Aprovada', rejected: 'Rejeitada', cancelled: 'Cancelada' }
 const sampleCampaign: Campaign = { id: 'demo', title: 'Ação Makari — apresentação', prize: 'A definir com o dono', rules: 'Uma nota de R$ 200 ou mais gera um número após conferência. Cada nota só pode participar uma vez. Prêmio, datas e regulamento final ainda serão definidos.', privacy: 'Esta demonstração usa dados fictícios e não envia inscrições ao banco. Use apenas informações inventadas.', starts_at: '2026-12-01T00:00:00-03:00', ends_at: '2026-12-31T23:59:59-03:00' }
 let sampleEntries: Entry[] = [
@@ -112,8 +128,8 @@ export default function Promotion({ admin = false, demo = false }: { admin?: boo
           </fieldset>
           <fieldset key={participantType}><legend>Seus dados</legend>
           <label>{participantType === 'business' ? 'Nome do estabelecimento' : 'Nome completo'}<input name="company" required minLength={2} maxLength={160} autoComplete={participantType === 'business' ? 'organization' : 'name'} /></label>
-          <label>{participantType === 'business' ? 'CNPJ' : 'CPF'}<input name="cnpj" required pattern={participantType === 'business' ? '[0-9]{14}' : '[0-9]{11}'} maxLength={participantType === 'business' ? 14 : 11} inputMode="numeric" placeholder="Somente números" title={participantType === 'business' ? 'Informe os 14 dígitos do CNPJ' : 'Informe os 11 dígitos do CPF'} /></label>
-          <label>Telefone para contato, com DDD<input name="phone" type="tel" required minLength={10} maxLength={20} autoComplete="tel" /></label>
+          <label>{participantType === 'business' ? 'CNPJ' : 'CPF'}<input name="cnpj" required pattern={participantType === 'business' ? '[0-9]{2}\.[0-9]{3}\.[0-9]{3}/[0-9]{4}-[0-9]{2}' : '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}'} maxLength={participantType === 'business' ? 18 : 14} inputMode="numeric" placeholder={participantType === 'business' ? '00.000.000/0000-00' : '000.000.000-00'} onChange={event => { event.currentTarget.value = maskDocument(event.currentTarget.value, participantType === 'business') }} title={participantType === 'business' ? 'Informe os 14 dígitos do CNPJ' : 'Informe os 11 dígitos do CPF'} /></label>
+          <label>Telefone para contato, com DDD<input name="phone" type="tel" required pattern={'\\([0-9]{2}\\) [0-9]{4,5}-[0-9]{4}'} maxLength={15} placeholder="(81) 99999-9999" onChange={event => { event.currentTarget.value = maskPhone(event.currentTarget.value) }} title="Informe o telefone com DDD" autoComplete="tel" /></label>
           </fieldset><fieldset><legend>Sua nota fiscal</legend>
           {demo ? <p>Os campos abaixo são exemplos para apresentação. Os dados exigidos da nota fiscal ainda serão definidos com a Makari.</p> : <p>Tenha a nota em mãos e copie os dados abaixo. A Makari vai conferir a compra antes de liberar seu número.</p>}
           <label>Número da nota fiscal<input name="invoice" required pattern="[0-9]{1,9}" maxLength={9} inputMode="numeric" /></label>
