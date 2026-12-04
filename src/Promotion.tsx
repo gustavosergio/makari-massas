@@ -18,6 +18,7 @@ export default function Promotion({ admin = false, demo = false }: { admin?: boo
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('')
   const [participating, setParticipating] = useState(true)
+  const [participantType, setParticipantType] = useState<'business' | 'person'>('business')
   const [ready, setReady] = useState(demo || !configured)
   useEffect(() => {
     if (demo || !configured || admin) return
@@ -104,10 +105,18 @@ export default function Promotion({ admin = false, demo = false }: { admin?: boo
         <details><summary>Regulamento</summary><p className="promo-prewrap">{campaign.rules}</p></details>
         <details><summary>Privacidade e uso dos dados</summary><p className="promo-prewrap">{campaign.privacy}</p></details>
         {!participating ? <button onClick={() => setParticipating(true)}>Participar da ação atual</button> : <form onSubmit={submit}>
-          <fieldset><legend>Seus dados</legend><label>Nome completo ou razão social<input name="company" required minLength={2} maxLength={160} autoComplete="name" /></label>
-          <label>CPF ou CNPJ<input name="cnpj" required pattern="([0-9]{11}|[0-9]{14})" maxLength={14} inputMode="numeric" placeholder="Somente números" title="Informe 11 dígitos para CPF ou 14 para CNPJ" /></label>
+          <fieldset className="participant-choice">
+            <legend>Como você vai participar?</legend>
+            <label><input type="radio" name="participantType" value="business" checked={participantType === 'business'} onChange={() => setParticipantType('business')} />Estabelecimento</label>
+            <label><input type="radio" name="participantType" value="person" checked={participantType === 'person'} onChange={() => setParticipantType('person')} />Pessoa física</label>
+          </fieldset>
+          <fieldset key={participantType}><legend>Seus dados</legend>
+          <label>{participantType === 'business' ? 'Nome do estabelecimento' : 'Nome completo'}<input name="company" required minLength={2} maxLength={160} autoComplete={participantType === 'business' ? 'organization' : 'name'} /></label>
+          <label>{participantType === 'business' ? 'CNPJ' : 'CPF'}<input name="cnpj" required pattern={participantType === 'business' ? '[0-9]{14}' : '[0-9]{11}'} maxLength={participantType === 'business' ? 14 : 11} inputMode="numeric" placeholder="Somente números" title={participantType === 'business' ? 'Informe os 14 dígitos do CNPJ' : 'Informe os 11 dígitos do CPF'} /></label>
           <label>Telefone para contato, com DDD<input name="phone" type="tel" required minLength={10} maxLength={20} autoComplete="tel" /></label>
-          </fieldset><fieldset><legend>Sua nota fiscal</legend><p>Tenha a nota em mãos e copie os dados abaixo. A Makari vai conferir a compra antes de liberar seu número.</p><label>Número da nota fiscal<input name="invoice" required pattern="[0-9]{1,9}" maxLength={9} inputMode="numeric" /></label>
+          </fieldset><fieldset><legend>Sua nota fiscal</legend>
+          {demo ? <p>Os campos abaixo são exemplos para apresentação. Os dados exigidos da nota fiscal ainda serão definidos com a Makari.</p> : <p>Tenha a nota em mãos e copie os dados abaixo. A Makari vai conferir a compra antes de liberar seu número.</p>}
+          <label>Número da nota fiscal<input name="invoice" required pattern="[0-9]{1,9}" maxLength={9} inputMode="numeric" /></label>
           <label>Série da nota<input name="series" required pattern="[0-9]{1,3}" maxLength={3} inputMode="numeric" /></label>
           <label>Data da compra<input name="date" type="date" required /></label>
           <label>Valor total da nota (R$)<input name="amount" type="number" required min="200" max="99999999" step="0.01" /></label>
