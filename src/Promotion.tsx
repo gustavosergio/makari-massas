@@ -17,7 +17,7 @@ export default function Promotion({ admin = false, demo = false }: { admin?: boo
   const [receipt, setReceipt] = useState('')
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('')
-  const [participating, setParticipating] = useState(false)
+  const [participating, setParticipating] = useState(true)
   const [ready, setReady] = useState(!configured)
   useEffect(() => {
     if (demo || !configured || admin) return
@@ -72,19 +72,21 @@ export default function Promotion({ admin = false, demo = false }: { admin?: boo
     finally { setBusy(false) }
   }
   const visible = entries.filter(entry => (!filter || entry.status === filter) && `${entry.company} ${entry.cnpj} ${entry.invoice} ${entry.phone}`.toLowerCase().includes(search.toLowerCase()))
-  return <main className="promotion">
-    <a href="#inicio">Voltar ao site da Makari</a>
+  const counts = Object.fromEntries(Object.keys(labels).map(status => [status, entries.filter(entry => entry.status === status).length]))
+  return <main className={`promotion ${admin ? 'promotion-admin' : ''}`}>
+    <header className="promo-header"><a href="#inicio"><img src={`${import.meta.env.BASE_URL}images/logo-makari.png`} width="64" height="64" alt="Makari" />Voltar ao site</a><span>Relacionamento Makari</span></header>
     <h1>{admin ? 'Conferência de participações' : 'Ações Makari'}</h1>
     {demo && <div className="promo-alert"><p>Demonstração — use apenas dados fictícios. Alterações são temporárias.</p><a href={admin ? '#demo' : '#demo-admin'}>{admin ? 'Testar inscrição' : 'Ver painel demonstrativo'}</a></div>}
     {message && <p role="alert" className="promo-alert">{message}</p>}
     {!configured && !demo ? <section><h2>Ação em preparação</h2><p>A campanha está sendo preparada. As inscrições serão disponibilizadas com as datas, o prêmio e o regulamento.</p>{admin && <p>O painel aguarda conexão com o banco de dados e a configuração dos usuários autorizados.</p>}<a href="#demo">Conhecer a demonstração com dados fictícios</a></section>
       : admin ? token ? <>
+        <div className="promo-stats">{Object.entries(labels).map(([status,label]) => <div key={status}><strong>{counts[status]}</strong><span>{label}</span></div>)}</div>
         <div className="promo-toolbar"><button onClick={() => { setToken(''); setEntries([]) }}>Sair</button><span>{entries.length} inscrições carregadas (limite de 1.000)</span></div>
-        <label>Pesquisar empresa, CNPJ, telefone ou nota<input value={search} onChange={e => setSearch(e.target.value)} /></label>
+        <label>Pesquisar nome, CPF/CNPJ, telefone ou nota<input value={search} onChange={e => setSearch(e.target.value)} /></label>
         <label>Situação<select value={filter} onChange={e => setFilter(e.target.value)}><option value="">Todas</option>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         <p>Confira a compra no sistema de notas da empresa antes de aprovar. R$ 200 ou mais na mesma nota geram exatamente um número.</p>
         {visible.map(entry => <article className="promo-entry" key={entry.id}>
-          <h2>{entry.company}</h2><p>CNPJ {entry.cnpj} · Telefone {entry.phone}</p>
+          <h2>{entry.company}</h2><p>{entry.cnpj.replace(/\D/g, '').length === 11 ? 'CPF' : 'CNPJ'} {entry.cnpj} · Telefone {entry.phone}</p>
           <p>Nota {entry.invoice} / série {entry.series} · Emissão {entry.purchased_on} · R$ {Number(entry.amount).toFixed(2)}</p>
           <p>{labels[entry.status]}{entry.number && ` · Número ${entry.number}`}</p>
           {entry.reason && <p>Motivo registrado — {entry.reason}</p>}
@@ -95,21 +97,21 @@ export default function Promotion({ admin = false, demo = false }: { admin?: boo
           </form>
         </article>)}
       </> : demo ? <button onClick={() => setToken('demo')}>Abrir painel demonstrativo</button> : <form onSubmit={submit}><label>E-mail<input name="email" type="email" autoComplete="username" required /></label><label>Senha<input name="password" type="password" autoComplete="current-password" required /></label><button disabled={busy}>{busy ? 'Entrando…' : 'Entrar no painel'}</button></form>
-      : !ready ? <p role="status">Carregando ação…</p> : !campaign ? <p>Nenhuma ação com inscrições abertas no momento.</p> : receipt ? <section><h2>Inscrição recebida</h2><p>Guarde seu protocolo</p><code>{receipt}</code><p>Sua compra aguarda conferência. O número será liberado após aprovação. O contato será feito pelo telefone informado.</p></section> : <section>
-        <h2>{campaign.title}</h2><p>Prêmio — {campaign.prize}</p>
+      : !ready ? <p role="status">Carregando ação…</p> : !campaign ? <section className="promo-empty"><span className="promo-kicker">EM BREVE</span><h2>Sua próxima compra pode trazer uma surpresa.</h2><p>Estamos preparando a próxima ação Makari. Assim que o prêmio, as datas e o regulamento estiverem definidos, você poderá cadastrar sua nota aqui.</p><div className="promo-rule"><strong>CPF ou CNPJ</strong><p>Pessoas físicas e estabelecimentos poderão participar com uma nota elegível. Uma nota de pelo menos R$ 200 gera um número após conferência.</p></div><a className="promo-link" href="#demo">Conheça o formulário demonstrativo</a></section> : receipt ? <section><h2>Inscrição recebida</h2><p>Guarde seu protocolo</p><code>{receipt}</code><p>Sua compra aguarda conferência. O número será liberado após aprovação. O contato será feito pelo telefone informado.</p></section> : <section>
+        <div className="promo-campaign"><span className="promo-kicker">PARTICIPE COM SUA NOTA</span><h2>{campaign.title}</h2><p>Prêmio — {campaign.prize}</p><p>Para pessoas físicas e empresas. Cadastro sem criar conta.</p></div>
         <p>Período — {new Date(campaign.starts_at).toLocaleString('pt-BR')} até {new Date(campaign.ends_at).toLocaleString('pt-BR')}</p>
         <p>Uma nota de pelo menos R$ 200 gera um número, mesmo que a compra seja de R$ 1.000 ou mais. Cada nota passa por conferência.</p>
         <details><summary>Regulamento</summary><p className="promo-prewrap">{campaign.rules}</p></details>
         <details><summary>Privacidade e uso dos dados</summary><p className="promo-prewrap">{campaign.privacy}</p></details>
         {!participating ? <button onClick={() => setParticipating(true)}>Participar da ação atual</button> : <form onSubmit={submit}>
-          <label>Nome da empresa<input name="company" required minLength={2} maxLength={160} autoComplete="organization" /></label>
-          <label>CNPJ<input name="cnpj" required pattern="[0-9./\\-]{14,18}" maxLength={18} inputMode="numeric" /></label>
+          <fieldset><legend>Seus dados</legend><label>Nome completo ou razão social<input name="company" required minLength={2} maxLength={160} autoComplete="name" /></label>
+          <label>CPF ou CNPJ<input name="cnpj" required pattern="([0-9]{11}|[0-9]{14})" maxLength={14} inputMode="numeric" placeholder="Somente números" title="Informe 11 dígitos para CPF ou 14 para CNPJ" /></label>
           <label>Telefone para contato, com DDD<input name="phone" type="tel" required minLength={10} maxLength={20} autoComplete="tel" /></label>
-          <label>Número da nota fiscal<input name="invoice" required pattern="[0-9]{1,9}" maxLength={9} inputMode="numeric" /></label>
+          </fieldset><fieldset><legend>Sua nota fiscal</legend><p>Tenha a nota em mãos e copie os dados abaixo. A Makari vai conferir a compra antes de liberar seu número.</p><label>Número da nota fiscal<input name="invoice" required pattern="[0-9]{1,9}" maxLength={9} inputMode="numeric" /></label>
           <label>Série da nota<input name="series" required pattern="[0-9]{1,3}" maxLength={3} inputMode="numeric" /></label>
           <label>Data da compra<input name="date" type="date" required /></label>
           <label>Valor total da nota (R$)<input name="amount" type="number" required min="200" max="99999999" step="0.01" /></label>
-          <label className="promo-check"><input name="consent" type="checkbox" required />Li e aceito o regulamento e estou ciente do uso dos dados para validar a compra e entrar em contato sobre esta ação.</label>
+          </fieldset><label className="promo-check"><input name="consent" type="checkbox" required />Li e aceito o regulamento e estou ciente do uso dos dados para validar a compra e entrar em contato sobre esta ação.</label>
           <button disabled={busy}>{busy ? 'Enviando…' : 'Enviar para conferência'}</button>
         </form>}
       </section>}
