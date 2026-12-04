@@ -21,8 +21,8 @@ function maskPhone(value: string) {
 const labels: Record<string, string> = { pending: 'Aguardando conferência', approved: 'Aprovada', rejected: 'Rejeitada', cancelled: 'Cancelada' }
 const sampleCampaign: Campaign = { id: 'demo', title: 'Ação Makari — apresentação', prize: 'A definir com o dono', rules: 'Uma nota de R$ 200 ou mais gera um número após conferência. Cada nota só pode participar uma vez. Prêmio, datas e regulamento final ainda serão definidos.', privacy: 'Esta demonstração usa dados fictícios e não envia inscrições ao banco. Use apenas informações inventadas.', starts_at: '2026-12-01T00:00:00-03:00', ends_at: '2026-12-31T23:59:59-03:00' }
 let sampleEntries: Entry[] = [
-  { id: 'demo-1', company: 'Restaurante Exemplo', cnpj: '00000000000000', phone: '81900000000', invoice: '101', series: '1', purchased_on: '2026-12-04', amount: 1000, status: 'pending', number: null, reason: null, created_at: '2026-12-04T12:00:00Z' },
-  { id: 'demo-2', company: 'Mercado Demonstração', cnpj: '00000000000000', phone: '81900000000', invoice: '102', series: '1', purchased_on: '2026-12-04', amount: 200, status: 'approved', number: 1, reason: 'Compra conferida (exemplo)', created_at: '2026-12-04T12:00:00Z' },
+  { id: 'demo-1', protocol: 1001, company: 'Restaurante Exemplo', cnpj: '00000000000000', phone: '81900000000', invoice: '101', series: '1', purchased_on: '2026-12-04', amount: 1000, status: 'pending', number: null, reason: null, created_at: '2026-12-04T12:00:00Z' },
+  { id: 'demo-2', protocol: 1002, company: 'Mercado Demonstração', cnpj: '00000000000000', phone: '81900000000', invoice: '102', series: '1', purchased_on: '2026-12-04', amount: 200, status: 'approved', number: 1, reason: 'Compra conferida (exemplo)', created_at: '2026-12-04T12:00:00Z' },
 ]
 export default function Promotion({ admin = false, demo = false }: { admin?: boolean; demo?: boolean }) {
   const [campaign, setCampaign] = useState<Campaign | null>(demo ? sampleCampaign : null)
@@ -58,8 +58,9 @@ export default function Promotion({ admin = false, demo = false }: { admin?: boo
         const amount = Number(form.get('amount'))
         if (amount < 200) throw new Error('Compra mínima de R$ 200')
         const id = crypto.randomUUID()
-        sampleEntries = [...sampleEntries, { id, company: String(form.get('company')), cnpj: String(form.get('cnpj')), phone: String(form.get('phone')), invoice, series, purchased_on: String(form.get('date')), amount, status: 'pending', number: null, reason: null, created_at: new Date().toISOString() }]
-        setReceipt(id); return
+        const protocol = Math.max(1000, ...sampleEntries.map(entry => Number(entry.protocol) || 0)) + 1
+        sampleEntries = [...sampleEntries, { id, protocol, company: String(form.get('company')), cnpj: String(form.get('cnpj')), phone: String(form.get('phone')), invoice, series, purchased_on: String(form.get('date')), amount, status: 'pending', number: null, reason: null, created_at: new Date().toISOString() }]
+        setReceipt(String(protocol)); return
       }
       if (admin) {
         const session = await api('/auth/v1/token?grant_type=password', { email: String(form.get('email')).trim(), password: form.get('password') })
@@ -88,7 +89,7 @@ export default function Promotion({ admin = false, demo = false }: { admin?: boo
     catch (error) { setMessage(error instanceof Error ? error.message : 'Falha de conexão.') }
     finally { setBusy(false) }
   }
-  const visible = entries.filter(entry => (!filter || entry.status === filter) && `${entry.company} ${entry.cnpj} ${entry.invoice} ${entry.phone}`.toLowerCase().includes(search.toLowerCase()))
+  const visible = entries.filter(entry => (!filter || entry.status === filter) && `${entry.protocol ?? entry.id} ${entry.company} ${entry.cnpj} ${entry.invoice} ${entry.phone}`.toLowerCase().includes(search.toLowerCase()))
   const counts = Object.fromEntries(Object.keys(labels).map(status => [status, entries.filter(entry => entry.status === status).length]))
   return <main className={`promotion ${admin ? 'promotion-admin' : ''}`}>
     <header className="promo-header"><a href="#inicio"><img src={`${import.meta.env.BASE_URL}images/logo-makari.png`} width="64" height="64" alt="Makari" />Voltar ao site</a><span>Relacionamento Makari</span></header>
@@ -99,11 +100,11 @@ export default function Promotion({ admin = false, demo = false }: { admin?: boo
       : admin ? token ? <>
         <div className="promo-stats">{Object.entries(labels).map(([status,label]) => <div key={status}><strong>{counts[status]}</strong><span>{label}</span></div>)}</div>
         <div className="promo-toolbar"><button onClick={() => { setToken(''); setEntries([]) }}>Sair</button><span>{entries.length} inscrições carregadas (limite de 1.000)</span></div>
-        <label>Pesquisar nome, CPF/CNPJ, telefone ou nota<input value={search} onChange={e => setSearch(e.target.value)} /></label>
+        <label>Pesquisar protocolo, nome, CPF/CNPJ, telefone ou nota<input value={search} onChange={e => setSearch(e.target.value)} /></label>
         <label>Situação<select value={filter} onChange={e => setFilter(e.target.value)}><option value="">Todas</option>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         <p>Confira a compra no sistema de notas da empresa antes de aprovar. R$ 200 ou mais na mesma nota geram exatamente um número.</p>
         {visible.map(entry => <article className="promo-entry" key={entry.id}>
-          <h2>{entry.company}</h2><p>{entry.cnpj.replace(/\D/g, '').length === 11 ? 'CPF' : 'CNPJ'} {entry.cnpj} · Telefone {entry.phone}</p>
+          <h2>{entry.company}</h2><p>Protocolo {entry.protocol ?? entry.id}</p><p>{entry.cnpj.replace(/\D/g, '').length === 11 ? 'CPF' : 'CNPJ'} {entry.cnpj} · Telefone {entry.phone}</p>
           <p>Nota {entry.invoice} / série {entry.series} · Emissão {entry.purchased_on} · R$ {Number(entry.amount).toFixed(2)}</p>
           <p>{labels[entry.status]}{entry.number && ` · Número ${entry.number}`}</p>
           {entry.reason && <p>Motivo registrado — {entry.reason}</p>}

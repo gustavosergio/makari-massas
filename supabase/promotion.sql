@@ -24,6 +24,7 @@ language sql stable security definer set search_path='' as $$
 $$;
 create sequence public.participation_number;
 create table public.entries (
+ protocol bigint generated always as identity (start with 1001) unique,
  id uuid primary key default gen_random_uuid(), campaign_id uuid not null references public.campaigns(id),
  company text not null check(length(company) between 2 and 160), cnpj text not null check(cnpj ~ '^[0-9]{14}$'),
  phone text not null check(phone ~ '^[0-9]{10,13}$'),
@@ -41,13 +42,13 @@ create table public.entry_audit (
 );
 alter table public.entries enable row level security;
 alter table public.entry_audit enable row level security;
-revoke all on public.entries,public.entry_audit,public.participation_number from anon,authenticated;
+revoke all on public.entries,public.entry_audit,public.participation_number,public.entries_protocol_seq from anon,authenticated;
 grant select on public.entries,public.entry_audit to authenticated;
 create policy admin_read on public.entries for select to authenticated using(public.is_promo_admin());
 create policy admin_audit_read on public.entry_audit for select to authenticated using(public.is_promo_admin());
 create function public.register_entry(campaign_id uuid,company_name text,company_cnpj text,contact_phone text,invoice_number text,invoice_series text,purchase_date date,purchase_amount numeric,consent boolean)
-returns uuid language plpgsql security definer set search_path='' as $$
-declare c public.campaigns; entry_uuid uuid;
+returns text language plpgsql security definer set search_path='' as $$
+declare c public.campaigns; entry_protocol bigint;
 begin
  select * into c from public.campaigns where id=campaign_id for share;
  if c.id is null or c.status<>'active' or now() not between c.starts_at and c.ends_at then raise exception 'Campanha indisponível'; end if;
@@ -55,8 +56,8 @@ begin
  if consent is distinct from true or purchase_date is null or purchase_date < (c.starts_at at time zone 'America/Recife')::date or purchase_date > least((c.ends_at at time zone 'America/Recife')::date,(now() at time zone 'America/Recife')::date) then raise exception 'Dados inválidos'; end if;
  if invoice_number !~ '^[0-9]{1,9}$' or invoice_series !~ '^[0-9]{1,3}$' then raise exception 'Dados inválidos'; end if;
  insert into public.entries(campaign_id,company,cnpj,phone,issuer_cnpj,invoice,series,purchased_on,amount)
- values(c.id,trim(company_name),company_cnpj,contact_phone,c.issuer_cnpj,(invoice_number::bigint)::text,(invoice_series::int)::text,purchase_date,purchase_amount) returning id into entry_uuid;
- return entry_uuid;
+ values(c.id,trim(company_name),company_cnpj,contact_phone,c.issuer_cnpj,(invoice_number::bigint)::text,(invoice_series::int)::text,purchase_date,purchase_amount) returning protocol into entry_protocol;
+ return entry_protocol::text;
 exception when unique_violation then raise exception 'Nota já cadastrada';
 when check_violation or not_null_violation or numeric_value_out_of_range then raise exception 'Dados inválidos';
 end; $$;

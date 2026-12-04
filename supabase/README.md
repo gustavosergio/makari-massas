@@ -13,3 +13,7 @@ O formulário coleta nome, CNPJ, telefone e dados da nota. Os dados ficam sob RL
 O painel fica em `#admin`, com sessão apenas em memória. Recarregar pede novo login. Rejeições e cancelamentos mantêm histórico imutável para o usuário do painel. Consultar histórico em entry_audit no banco. A listagem administrativa está limitada a 1.000 registros; ampliar com paginação antes de campanhas maiores.
 
 Antes da produção, testar com duas chamadas simultâneas para a mesma nota, aprovação simultânea, usuário comum tentando ler entries e chamada anônima de review_entry. Adicionar proteção antiautomação/rate limit na camada de entrada antes de divulgar campanha em escala. Revisar retenção e exclusão de dados e canal do titular com a empresa. O SQL ainda precisa ser aplicado e validado no projeto real.
+
+## Atualizações de projetos existentes
+
+Depois do bootstrap, executar `002-cpf.sql` e `003-protocol.sql`, nessa ordem, no SQL Editor. Projetos novos também precisam de `002-cpf.sql` para aceitar CPF. A migração 003 adiciona protocolos numéricos únicos a partir de 1001, inclusive aos cadastros existentes. O UUID interno e o número do sorteio são preservados. A API de inscrição passa a retornar o protocolo como texto; o painel permite pesquisar esse número. Protocolos podem ter intervalos na sequência e não servem como senha nem liberam consulta pública de dados.

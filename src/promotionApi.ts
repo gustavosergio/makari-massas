@@ -23,4 +23,4 @@ export async function api(path: string, body?: object, token?: string) {
   return data
 }
 export type Campaign = { id: string; title: string; prize: string; rules: string; starts_at: string; ends_at: string; privacy: string }
-export type Entry = { id: string; company: string; cnpj: string; phone: string; invoice: string; series: string; purchased_on: string; amount: number; status: string; number: number | null; reason: string | null; created_at: string }
+export type Entry = { id: string; protocol?: number | string; company: string; cnpj: string; phone: string; invoice: string; series: string; purchased_on: string; amount: number; status: string; number: number | null; reason: string | null; created_at: string }
