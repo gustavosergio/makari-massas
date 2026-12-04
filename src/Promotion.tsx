@@ -18,7 +18,7 @@ export default function Promotion({ admin = false, demo = false }: { admin?: boo
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('')
   const [participating, setParticipating] = useState(true)
-  const [ready, setReady] = useState(!configured)
+  const [ready, setReady] = useState(demo || !configured)
   useEffect(() => {
     if (demo || !configured || admin) return
     let active = true
