@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import Promotion from './Promotion'
 import './styles.css'
-import './brand.css'
 
 function Router() {
   const [hash, setHash] = React.useState(location.hash)
