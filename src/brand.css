@@ -1,0 +1,91 @@
+/* Paleta compartilhada entre o site, as ações e a administração. */
+:root {
+  --red: #b01e2e;
+  --cream: #fffaf6;
+  --gold: #ffdbb4;
+  --brand-ink: #292325;
+  --brand-muted: #6c6063;
+  --brand-border: #eadadd;
+  background: #fffaf6;
+  color: var(--brand-ink);
+}
+body { background: #fffaf6; }
+h1, h2, h3 { letter-spacing: -.045em; }
+.header { background: #fff; border-bottom: 1px solid var(--brand-border); }
+.navigation { gap: clamp(12px, 1.6vw, 28px); font-size: 14px; }
+.nav-contact { background: var(--red); color: white; border: 1px solid var(--red); border-radius: 6px; justify-content: center; }
+.navigation .nav-contact:hover { background: #8f1725; color: white; }
+.navigation a:hover { color: var(--red); }
+.hero { background: #a7192a; color: white; }
+.hero::after { background: linear-gradient(90deg, #a7192a 0%, #a7192af0 30%, #a7192a55 60%, transparent 82%); }
+.hero h1 { color: white; font-size: clamp(48px, 5.7vw, 88px); line-height: 1.04; max-width: 760px; }
+.hero h1 em { color: #ffdebd; }
+.hero-description { color: #fff1ef; font-size: 18px; max-width: 560px; }
+.hero .eyebrow { font-size: 12px; letter-spacing: .1em; }
+.hero .button-cream { background: #fff; color: #971c2b; border-radius: 6px; font-size: 14px; }
+.hero .text-link { font-size: 15px; }
+.hero-video figcaption { color: inherit; font-size: 12px; padding-block: 8px; }
+.hero-bottom { font-size: 10px; }
+.ribbon.makari-ribbon { background: #fff; color: var(--red); border-block: 1px solid var(--brand-border); font-family: Arial, sans-serif; font-weight: 600; font-size: clamp(15px, 1.7vw, 22px); padding-block: 24px; }
+.catalog { background: var(--red); color: #fff; }
+.catalog h2 { font-size: clamp(36px, 4vw, 58px); }
+.catalog li { border-radius: 10px; border-color: transparent; padding: 22px; box-shadow: 0 8px 24px #58121d1a; }
+.catalog li > a { border-radius: 5px; background: var(--red); }
+.catalog li h3 { line-height: 1.4; }
+.clients { background: #fff; color: var(--brand-ink); }
+.clients-panel h2 { font-size: clamp(32px, 3.6vw, 50px); }
+.clients-panel li { border: 1px solid var(--brand-border); color: #982033; background: #fff4f4; border-radius: 6px; font-size: 15px; }
+.clients-panel ul { max-width: none; }
+.find-us { gap: 8%; background: #fffaf6; }
+.find-us h2 { font-size: clamp(34px, 3.7vw, 54px); line-height: 1.08; }
+.find-us p:not(.eyebrow) { font-size: 16px; line-height: 1.8; max-width: 540px; color: var(--brand-muted); }
+.find-us .eyebrow { font-size: 13px; }
+.where { padding-left: 12%; border-color: var(--brand-border); }
+.button-red { border-radius: 6px; font-size: 14px; background: var(--red); }
+.footer.footer { background: #a7192a; color: #fff; }
+.footer::before { height: 1px; background: #ffffff30; animation: none; }
+.footer-top > p { color: #ffe0c7; }
+.footer-bottom, .footer-top > div span:not(.arrow) { color: #ffdedf; font-size: 12px; }
+.footer-top > div { font-size: 15px; }
+.promotion { color: var(--brand-ink); max-width: 1180px; padding-top: 24px; }
+.promotion h1 { color: var(--red); font-size: clamp(38px, 5vw, 62px); margin: 32px 0; }
+.promo-header { background: white; padding: 14px 20px; border: 1px solid var(--brand-border); border-radius: 10px; }
+.promo-header > span { color: var(--red); }
+.promotion > section { border: 1px solid var(--brand-border); box-shadow: 0 12px 40px #7a142509; }
+.promotion .promo-empty { max-width: none; background: linear-gradient(115deg, #b01e2e, #961529); color: #fff; padding: clamp(28px, 5vw, 64px); }
+.promo-empty h2 { max-width: 650px; color: white; }
+.promo-empty > p { max-width: 640px; color: #fff0ef; font-size: 18px; }
+.promo-empty .promo-kicker { color: #ffdfc3; }
+.promo-empty .promo-rule { max-width: 640px; background: #ffffff12; border-color: #ffdbb4; }
+.promo-empty .promo-link { color: white; }
+.promo-campaign { border-bottom-color: var(--brand-border); }
+.promo-kicker, .promotion legend, .promo-stats strong { color: var(--red); }
+.promotion button { background: var(--red); min-height: 48px; }
+.promotion button:hover { background: #8f1725; }
+.promo-alert { background: #fff0f1; border-color: #edc8ce; }
+.promo-stats > div { border-color: var(--brand-border); border-top: 3px solid var(--red); }
+.promo-entry { border-color: var(--brand-border); box-shadow: 0 6px 18px #7a142506; }
+.promo-entry h2 { color: var(--red); font-size: 26px; }
+.promotion input, .promotion select { border-color: #d8c6ca; background: #fff; }
+.promotion fieldset { border-color: var(--brand-border); }
+@media (max-width: 1100px) and (min-width: 761px) {
+  .navigation { gap: 10px; font-size: 12px; }
+  .navigation .nav-contact { padding: 12px; }
+  .navigation > div > span { max-width: 90px; }
+}
+@media (max-width: 760px) {
+  .navigation { background: #fff; }
+  .hero .hero-content { padding-top: 36px; padding-bottom: 32px; }
+  .hero h1 { font-size: clamp(43px, 10vw, 66px); }
+  .hero .eyebrow { font-size: 11px; letter-spacing: .04em; }
+  .hero-description { font-size: 16px; }
+  .ribbon.makari-ribbon { flex-direction: row; flex-wrap: wrap; gap: 12px; padding: 22px 6%; font-size: 14px; }
+  .ribbon .ribbon-logo { flex: none; width: 24px; height: 24px; }
+  .ribbon.makari-ribbon span { white-space: normal; }
+  .where { padding: 32px 0 0; }
+  .clients-panel { padding: 38px 6%; }
+  .footer-top { gap: 30px; }
+  .promotion { padding-inline: 5%; }
+  .promo-header { padding: 12px; }
+  .promotion .promo-empty { border-radius: 12px; }
+}
