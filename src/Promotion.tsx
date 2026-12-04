@@ -45,7 +45,7 @@ export default function Promotion({ admin = false, demo = false }: { admin?: boo
         setReceipt(id); return
       }
       if (admin) {
-        const session = await api('/auth/v1/token?grant_type=password', { email: form.get('email'), password: form.get('password') })
+        const session = await api('/auth/v1/token?grant_type=password', { email: String(form.get('email')).trim(), password: form.get('password') })
         // Confirm membership on the server before displaying any administration UI.
         if (!await api('/rest/v1/rpc/is_promo_admin', {}, session.access_token)) throw new Error('Acesso restrito')
         await refresh(session.access_token)
