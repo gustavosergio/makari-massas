@@ -36,7 +36,7 @@ export default function App() {
   }, [menu])
   return <>
     <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
-    <header className="header flex items-center justify-between">
+    <header id="inicio" className="header flex items-center justify-between">
       <a href="#inicio" aria-label="Makari — início"><Brand /></a>
       <button id="menu-toggle" className="menu-toggle" aria-expanded={menu} aria-controls="navigation" onClick={() => setMenu(!menu)}>{menu ? 'Fechar −' : 'Menu +'}</button>
       <nav id="navigation" className={menu ? 'navigation open' : 'navigation'} aria-label="Principal">
@@ -56,7 +56,7 @@ export default function App() {
       </nav>
     </header>
     <main id="conteudo">
-      <section id="inicio" className="hero">
+      <section className="hero">
         <div className="hero-image">
           <figure className="hero-video">
             <div className="hero-video-frame">
