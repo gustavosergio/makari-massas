@@ -167,7 +167,7 @@ export default function App({ catalog }: { catalog: boolean }) {
     <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <div id="inicio" aria-hidden="true" />
     <header className="header">
-      <a className="header-brand" href="#inicio" aria-label="Makari — início"><Brand /></a>
+      <a className="header-brand" href={import.meta.env.BASE_URL} aria-label="Makari — início"><Brand /></a>
       <button id="menu-toggle" className="menu-toggle" aria-expanded={menu} aria-controls="navigation" onClick={() => setMenu(!menu)}>{menu ? 'Fechar −' : 'Menu +'}</button>
       <nav id="navigation" className={menu ? 'navigation open' : 'navigation'} aria-label="Principal">
         <div className="nav-links">
@@ -176,12 +176,13 @@ export default function App({ catalog }: { catalog: boolean }) {
           <a href="#sobre" onClick={() => setMenu(false)}>Sobre a Makari</a>
         </div>
         <div className="nav-actions">
-          <a className="nav-social" href={business.instagram} aria-label="Instagram da Makari">
+          <a className="nav-social" href={business.instagram}>
             <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <rect x="3" y="3" width="18" height="18" rx="5" />
               <circle cx="12" cy="12" r="4" />
               <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
             </svg>
+            <span>Siga-nos no Instagram</span>
           </a>
           <a className="nav-contact whatsapp-button" href={whatsappLink('sample')}>Peça sua amostra <span aria-hidden="true">↗</span></a>
         </div>
@@ -388,7 +389,7 @@ export default function App({ catalog }: { catalog: boolean }) {
     </dialog>
     <footer className="footer">
       <div className="footer-top">
-        <a href="#inicio" aria-label="Makari — voltar ao início"><Brand /></a>
+        <a href={import.meta.env.BASE_URL} aria-label="Makari — voltar ao início"><Brand /></a>
         <p>Da nossa produção<br />para a sua cozinha.</p>
         <div>
           <a className="footer-contact" href={business.instagram}>

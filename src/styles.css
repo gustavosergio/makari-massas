@@ -272,14 +272,17 @@
 .header .navigation .nav-links a:hover,
 .header .navigation .nav-social:hover { background: #ffffff20; }
 .header .navigation .nav-social {
-  display: grid;
-  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   min-height: 44px;
-  place-items: center;
-  padding: 0;
+  padding: 6px 10px;
   border: 1px solid #ffffff65;
-  border-radius: 50%;
+  border-radius: 8px;
+  font-size: 13px;
+  white-space: nowrap;
 }
+.header .navigation .nav-social svg { flex: none; }
 .header .navigation .nav-contact {
   gap: 12px;
   align-items: center;
@@ -314,6 +317,7 @@
   }
   .header .navigation.open, .nav-links { display: grid; }
   .nav-links { margin: 0; gap: 2px; }
+  .nav-actions { flex-wrap: wrap; }
   .header .navigation .nav-contact { width: auto; margin: 0; }
 }
 

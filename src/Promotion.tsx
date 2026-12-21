@@ -92,7 +92,7 @@ export default function Promotion({ admin = false, demo = false }: { admin?: boo
   const visible = entries.filter(entry => (!filter || entry.status === filter) && `${entry.protocol ?? entry.id} ${entry.company} ${entry.cnpj} ${entry.invoice} ${entry.phone}`.toLowerCase().includes(search.toLowerCase()))
   const counts = Object.fromEntries(Object.keys(labels).map(status => [status, entries.filter(entry => entry.status === status).length]))
   return <main className={`promotion ${admin ? 'promotion-admin' : ''}`}>
-    <header className="promo-header"><a href="#inicio"><img src={`${import.meta.env.BASE_URL}images/logo-makari.png`} width="64" height="64" alt="Makari" />Voltar ao site</a><span>Relacionamento Makari</span></header>
+    <header className="promo-header"><a href={import.meta.env.BASE_URL}><img src={`${import.meta.env.BASE_URL}images/logo-makari.png`} width="64" height="64" alt="Makari" />Voltar ao site</a><span>Relacionamento Makari</span></header>
     <h1>{admin ? 'Conferência de participações' : 'Ações Makari'}</h1>
     {demo && <div className="promo-alert"><p>Demonstração — use apenas dados fictícios. Alterações são temporárias.</p></div>}
     {message && <p role="alert" className="promo-alert">{message}</p>}
