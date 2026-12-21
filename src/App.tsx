@@ -16,7 +16,7 @@ export default function App() {
   const [zoomPhoto, setZoomPhoto] = useState<{ src: string; label: string } | null>(null)
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)')
-    const revealElements = document.querySelectorAll('.reveal, .text-reveal')
+    const revealElements = document.querySelectorAll('.text-reveal')
     let observer: IntersectionObserver | undefined
     function setup() {
       setPlayHeroVideo(!media.matches)
@@ -61,7 +61,7 @@ export default function App() {
         <a className="nav-contact" href={whatsappLink('sample')}>Peça sua amostra</a>
       </nav>
     </header>
-    <main id="conteudo">
+    <main id="conteudo" className="page-content">
       <section className="hero">
         <div className="hero-image">
           <figure className="hero-video">
@@ -81,10 +81,10 @@ export default function App() {
           </figure>
         </div>
         <div className="hero-content">
-          <p className="eyebrow intro-1"><span className="makari-symbol" aria-hidden="true" /> FÁBRICA E DISTRIBUIDORA EM RECIFE</p>
+          <p className="eyebrow"><span className="makari-symbol" aria-hidden="true" /> FÁBRICA E DISTRIBUIDORA EM RECIFE</p>
           <h1 className="hero-text-reveal">Macarrão para yakissoba <em>para o seu negócio.</em></h1>
-          <p className="hero-description intro-3">Fabricamos macarrão para yakissoba em Recife e entregamos para estabelecimentos em toda a Região Metropolitana do Recife e em Caruaru.</p>
-          <div className="hero-actions intro-3"><a className="button button-cream" href={whatsappLink('supply')}>Solicitar cotação pelo WhatsApp</a><a className="text-link" href="#massas">Ver macarrões</a></div>
+          <p className="hero-description">Fabricamos macarrão para yakissoba em Recife e entregamos para estabelecimentos em toda a Região Metropolitana do Recife e em Caruaru.</p>
+          <div className="hero-actions"><a className="button button-cream" href={whatsappLink('supply')}>Solicitar cotação pelo WhatsApp</a><a className="text-link" href="#massas">Ver macarrões</a></div>
         </div>
         <div className="hero-bottom flex justify-between"><span>MACARRÃO PARA YAKISSOBA · RECIFE, PE</span></div>
       </section>
@@ -96,7 +96,7 @@ export default function App() {
         <span>Entregamos para estabelecimentos</span>
       </div>
       <section id="massas" className="section-space catalog" aria-labelledby="massas-title">
-        <h2 id="massas-title" className="text-reveal mb-8 border-b border-white/25 pb-5 text-4xl sm:text-5xl">Macarrão para yakissoba</h2>
+        <h2 id="massas-title" className="text-reveal mb-8 border-b border-makari/20 pb-5 text-4xl sm:text-5xl">Macarrão para yakissoba</h2>
         <div className="catalog-products grid items-center gap-8 lg:grid-cols-2">
         <ul className="m-0 grid list-none grid-cols-1 gap-5 p-0 text-stone-900 sm:grid-cols-2">
           {[
@@ -166,12 +166,12 @@ export default function App() {
               'China Dragon',
               ...(import.meta.env.DEV ? ['caruaru', 'seasa'] : []),
             ].map(name => (
-              <li key={name} className="border border-white/40 bg-white/10 px-3 py-4 text-center font-semibold">{name}</li>
+              <li key={name} className="border border-makari/15 bg-white px-3 py-4 text-center font-semibold">{name}</li>
             ))}
           </ul>
         </div>
       </section>
-      <section id="amostra" className="bg-cream px-[7%] py-12 sm:py-16" aria-labelledby="amostra-title">
+      <section id="amostra" className="sample-section px-[7%] py-12 sm:py-16" aria-labelledby="amostra-title">
         <div className="grid items-center gap-7 border-y border-makari/25 py-8 md:grid-cols-[1fr_auto] md:gap-12 md:py-10">
           <div>
             <p className="eyebrow mb-4 text-makari">PARA NOVOS CLIENTES</p>
@@ -186,7 +186,7 @@ export default function App() {
         </div>
       </section>
       <section className="find-us section-space">
-        <div id="sobre" className="reveal">
+        <div id="sobre">
           <p className="eyebrow">SOBRE A MAKARI</p>
           <h2>Macarrão para yakissoba <em>feito no Recife.</em></h2>
           <p>Makari Massas Alimentícias é uma empresa especializada na fabricação de macarrão para yakisoba, comprometida em oferecer produtos de qualidade, sabor e excelência.</p>
@@ -196,7 +196,7 @@ export default function App() {
           <p><strong>MAKARI MASSAS ALIMENTÍCIAS:<br />Da nossa produção à mesa da sua família, qualidade em cada massa</strong></p>
           <a className="text-link dark" href="#massas">Ver macarrões</a>
         </div>
-        <div id="pedidos" className="where reveal">
+        <div id="pedidos" className="where">
           <h2 className="text-reveal">Pedidos e entregas</h2>
           <p>Fornecemos macarrão para yakissoba em embalagens de 500 g, 1 kg e 5 kg, com entregas para estabelecimentos em toda a Região Metropolitana do Recife e em Caruaru.</p>
           <p>Informe sua cidade e a quantidade desejada pelo WhatsApp para consultar preços e prazos de entrega.</p>
