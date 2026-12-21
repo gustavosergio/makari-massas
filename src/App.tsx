@@ -42,23 +42,26 @@ export default function App() {
   }, [menu])
   return <>
     <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
-    <header id="inicio" className="header flex items-center justify-between">
-      <a href="#inicio" aria-label="Makari — início"><Brand /></a>
+    <header id="inicio" className="header">
+      <a className="header-brand" href="#inicio" aria-label="Makari — início"><Brand /></a>
       <button id="menu-toggle" className="menu-toggle" aria-expanded={menu} aria-controls="navigation" onClick={() => setMenu(!menu)}>{menu ? 'Fechar −' : 'Menu +'}</button>
       <nav id="navigation" className={menu ? 'navigation open' : 'navigation'} aria-label="Principal">
-        <a href="#acoes" onClick={() => setMenu(false)}>Ações</a>
-        <a href="#massas" onClick={() => setMenu(false)}>Macarrão para yakissoba</a><a href="#pedidos" onClick={() => setMenu(false)}>Para estabelecimentos</a><a href="#sobre" onClick={() => setMenu(false)}>Sobre a Makari</a>
-        <div className="flex items-center gap-2">
-          <span>Siga-nos no Instagram</span>
-          <a className="inline-flex min-h-11 min-w-11 items-center justify-center text-makari" href={business.instagram} aria-label="Instagram da Makari">
+        <div className="nav-links">
+          <a href="#acoes" onClick={() => setMenu(false)}>Ações</a>
+          <a href="#massas" onClick={() => setMenu(false)}>Macarrão para yakissoba</a>
+          <a href="#pedidos" onClick={() => setMenu(false)}>Para estabelecimentos</a>
+          <a href="#sobre" onClick={() => setMenu(false)}>Sobre a Makari</a>
+        </div>
+        <div className="nav-actions">
+          <a className="nav-social" href={business.instagram} aria-label="Instagram da Makari">
             <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <rect x="3" y="3" width="18" height="18" rx="5" />
               <circle cx="12" cy="12" r="4" />
               <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
             </svg>
           </a>
+          <a className="nav-contact" href={whatsappLink('sample')}>Peça sua amostra <span aria-hidden="true">↗</span></a>
         </div>
-        <a className="nav-contact" href={whatsappLink('sample')}>Peça sua amostra</a>
       </nav>
     </header>
     <main id="conteudo" className="page-content">
