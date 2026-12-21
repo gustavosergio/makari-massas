@@ -15,6 +15,10 @@ const products = [
 ]
 const productName = 'Macarrão para yakissoba'
 
+function WhatsAppIcon() {
+  return <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 17.5 3.5 21l4-1a9 9 0 1 0-2.5-2.5Z" /><path d="M8 8c-1 1 .3 3.5 2.4 5.6s4.6 3.4 5.6 2.4l1-1-2.5-1.5-1 1a9 9 0 0 1-4-4l1-1L9 7Z" /></svg>
+}
+
 function Brand() {
   return <img className="brand-logo" src={asset('logo-makari.png')} alt="" width="150" height="150" />
 }
@@ -138,7 +142,7 @@ export default function App({ catalog }: { catalog: boolean }) {
               <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
             </svg>
           </a>
-          <a className="nav-contact" href={whatsappLink('sample')}>Peça sua amostra <span aria-hidden="true">↗</span></a>
+          <a className="nav-contact whatsapp-button" href={whatsappLink('sample')}>Peça sua amostra <span aria-hidden="true">↗</span></a>
         </div>
       </nav>
     </header>
@@ -163,7 +167,7 @@ export default function App({ catalog }: { catalog: boolean }) {
           <p className="eyebrow"><span className="makari-symbol" aria-hidden="true" /> FÁBRICA E DISTRIBUIDORA EM RECIFE</p>
           <h1 className="hero-text-reveal">Macarrão para yakissoba <em>para o seu negócio.</em></h1>
           <p className="hero-description">Fabricamos macarrão para yakissoba em Recife e entregamos para estabelecimentos em toda a Região Metropolitana do Recife e em Caruaru.</p>
-          <div className="hero-actions"><a className="button button-cream" href={whatsappLink('supply')}>Solicitar cotação pelo WhatsApp</a><a className="text-link" href="#embalagens">Ver macarrões</a></div>
+          <div className="hero-actions"><a className="button whatsapp-button" href={whatsappLink('supply')}>Solicitar cotação pelo WhatsApp</a><a className="text-link" href="#embalagens">Ver macarrões</a></div>
         </div>
         <div className="hero-bottom flex justify-between"><span>MACARRÃO PARA YAKISSOBA · RECIFE, PE</span></div>
       </section>
@@ -246,7 +250,7 @@ export default function App({ catalog }: { catalog: boolean }) {
                       </div>
                     )}
                     <h2>{productName} <span>{weight}</span></h2>
-                    <a className="product-inquiry"
+                    <a className="product-inquiry whatsapp-button"
                       href={`${business.whatsapp}?text=${encodeURIComponent(`Olá! Gostaria de consultar a disponibilidade de ${productName} (${weight}).`)}`}>
                       Consultar pelo WhatsApp
                     </a>
@@ -297,7 +301,7 @@ export default function App({ catalog }: { catalog: boolean }) {
               Seu estabelecimento ainda não compra da Makari? Peça uma amostra de macarrão para yakissoba e experimente na sua cozinha.
             </p>
           </div>
-          <a className="button button-red justify-self-start" href={whatsappLink('sample')}>
+          <a className="button whatsapp-button justify-self-start" href={whatsappLink('sample')}>
             Pedir amostra pelo WhatsApp
           </a>
         </div>
@@ -317,7 +321,7 @@ export default function App({ catalog }: { catalog: boolean }) {
           <h2 className="text-reveal">Pedidos e entregas</h2>
           <p>Fornecemos macarrão para yakissoba em embalagens de 500 g, 1 kg e 5 kg, com entregas para estabelecimentos em toda a Região Metropolitana do Recife e em Caruaru.</p>
           <p>Informe sua cidade e a quantidade desejada pelo WhatsApp para consultar preços e prazos de entrega.</p>
-          <a className="button button-red" href={whatsappLink('supply')}>Solicitar cotação pelo WhatsApp</a>
+          <a className="button whatsapp-button" href={whatsappLink('supply')}>Solicitar cotação pelo WhatsApp</a>
         </div>
       </section>
       </>)}
@@ -336,7 +340,7 @@ export default function App({ catalog }: { catalog: boolean }) {
             Instagram
           </a>
           <a className="footer-contact" href={business.whatsapp}>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 17.5 3.5 21l4-1a9 9 0 1 0-2.5-2.5Z" /><path d="M8 8c-1 1 .3 3.5 2.4 5.6s4.6 3.4 5.6 2.4l1-1-2.5-1.5-1 1a9 9 0 0 1-4-4l1-1L9 7Z" /></svg>
+            <WhatsAppIcon />
             Contato comercial
           </a>
           <a className="footer-contact" href={`tel:+55${business.phoneLabel.replace(/\D/g, '')}`}>
@@ -356,5 +360,9 @@ export default function App({ catalog }: { catalog: boolean }) {
         <a href={catalog ? "#massas" : "#inicio"}>Voltar ao topo</a>
       </div>
     </footer>
+    <a className="whatsapp-float" href={whatsappLink('sample')} aria-label="Peça sua amostra pelo WhatsApp">
+      <span className="whatsapp-float-label">PEÇA SUA AMOSTRA</span>
+      <span className="whatsapp-float-icon"><WhatsAppIcon /></span>
+    </a>
   </>
 }
