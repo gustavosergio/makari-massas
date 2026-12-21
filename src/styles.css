@@ -559,7 +559,6 @@
   width: min(100%, 300px);
   margin-inline: auto;
 }
-.about-media h3 { margin-bottom: 14px; color: var(--red); font-size: clamp(28px, 3vw, 38px); }
 .about-media .hero-video-frame { border-radius: 10px; }
 .about-media .video-carousel-controls { color: var(--ink); }
 .about-media .video-carousel-controls button { color: var(--cream); }

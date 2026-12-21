@@ -367,10 +367,9 @@ export default function App({ catalog }: { catalog: boolean }) {
           <p>Com embalagens de 500 g, 1 kg e 5 kg, seu estabelecimento pode escolher o formato de acordo com o volume de preparo.</p>
           <a className="text-link dark" href="#embalagens">Ver macarrões</a>
         </div>
-        <section className="about-media" aria-labelledby="home-video-dikaza-title">
-          <h3 id="home-video-dikaza-title">Yakisoba Dikaza</h3>
+        <div className="about-media">
           <ShowcaseVideo video={videos[1]!} autoPlay={playHeroVideo} startInView />
-        </section>
+        </div>
         <div id="pedidos" className="where">
           <h2 className="text-reveal">Pedidos e entregas</h2>
           <dl className="order-details">
