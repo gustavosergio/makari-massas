@@ -130,15 +130,7 @@
 
 .clients-figure { margin: 0; }
 .clients-figure figcaption { margin-top: 10px; font-size: 13px; color: #65534e; }
-.clients-photo-frame { position: relative; aspect-ratio: 760 / 440; overflow: hidden; border-radius: 14px; }
-.clients-photo {
-  position: absolute;
-  max-width: none;
-  width: 210.53%;
-  height: auto;
-  left: -37.5%;
-  top: -72.73%;
-}
+.clients-photo { width: 100%; height: auto; border-radius: 14px; }
 
 @media (max-width: 760px) {
   .clients { grid-template-columns: 1fr; }
@@ -536,15 +528,8 @@
   stroke-linejoin: round;
 }
 
-.catalog-video-link {
-  display: table;
-  margin: 18px auto 0;
-  padding: 8px 4px;
-  color: var(--red);
-  font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
+.catalog-showcase .video-carousel-controls { color: var(--ink); }
+.catalog-showcase .video-carousel-controls button { color: var(--cream); }
 
 .order-details { display: grid; gap: 17px; margin: 24px 0; }
 .order-details div { padding-bottom: 14px; border-bottom: 1px solid var(--line); }

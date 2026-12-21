@@ -22,6 +22,40 @@ function WhatsAppIcon() {
 function Brand() {
   return <img className="brand-logo" src={asset('logo-makari.png')} alt="" width="150" height="150" />
 }
+function ShowcaseVideo({ video, autoPlay }: { video: (typeof videos)[number]; autoPlay: boolean }) {
+  const [playing, setPlaying] = useState(false)
+  const [failedVideo, setFailedVideo] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  return (
+    <figure className="hero-video" aria-label={`Apresentação do yakissoba de ${video.source}`}>
+      <div className="hero-video-frame">
+        {failedVideo ? (
+          <img src={asset(video.poster)} width="720" height="1280" alt={`Yakissoba preparado por ${video.source}`} />
+        ) : (
+          <video ref={videoRef} autoPlay={autoPlay} muted loop playsInline preload={autoPlay ? 'metadata' : 'none'}
+            width="720" height="1280" poster={asset(video.poster)} src={asset(video.file)}
+            aria-label={`Vídeo de yakissoba de ${video.source}`}
+            onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+            onError={() => { setPlaying(false); setFailedVideo(true) }} />
+        )}
+      </div>
+      <figcaption className="video-carousel-controls">
+        <span>Vídeo fornecido por {video.source}</span>
+        {!failedVideo && (
+          <button type="button" onClick={() => {
+            const player = videoRef.current
+            if (!player) return
+            if (player.paused) void player.play().catch(() => setPlaying(false))
+            else player.pause()
+          }}>
+            {playing ? 'Pausar' : 'Reproduzir'}
+          </button>
+        )}
+      </figcaption>
+    </figure>
+  )
+}
+
 export default function App({ catalog }: { catalog: boolean }) {
   const [menu, setMenu] = useState(false)
   const heroSection = useRef<HTMLElement>(null)
@@ -36,10 +70,6 @@ export default function App({ catalog }: { catalog: boolean }) {
   const [carouselTouching, setCarouselTouching] = useState(false)
   const swipeStart = useRef<{ pointer: number; x: number; y: number } | null>(null)
   const suppressSwipeClick = useRef(false)
-  const [playing, setPlaying] = useState(false)
-  const [failedVideo, setFailedVideo] = useState<string>()
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const video = catalog ? videos[1]! : videos[0]!
   const photoDialog = useRef<HTMLDialogElement>(null)
   const [hoverZoom, setHoverZoom] = useState<{ src: string; x: number; y: number } | null>(null)
   const [zoomPhoto, setZoomPhoto] = useState<{ src: string; label: string } | null>(null)
@@ -109,34 +139,6 @@ export default function App({ catalog }: { catalog: boolean }) {
     setActiveProduct(current => (current + step + products.length) % products.length)
   }
 
-  const videoPresentation = (
-    <figure className="hero-video" aria-label={`Apresentação do yakissoba de ${video.source}`}>
-      <div className="hero-video-frame">
-        {failedVideo === video.file ? (
-          <img src={asset(video.poster)} width="720" height="1280" alt={`Yakissoba preparado por ${video.source}`} />
-        ) : (
-          <video key={video.file} ref={videoRef} autoPlay={playHeroVideo} muted loop playsInline preload={playHeroVideo ? 'metadata' : 'none'}
-            width="720" height="1280" poster={asset(video.poster)} src={asset(video.file)}
-            aria-label={`Vídeo de yakissoba de ${video.source}`}
-            onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-            onError={() => { setPlaying(false); setFailedVideo(video.file) }} />
-        )}
-      </div>
-      <figcaption className="video-carousel-controls">
-        <span>Vídeo fornecido por {video.source}</span>
-        {failedVideo !== video.file && (
-          <button type="button" onClick={() => {
-            const player = videoRef.current
-            if (!player) return
-            if (player.paused) void player.play().catch(() => setPlaying(false))
-            else player.pause()
-          }}>
-            {playing ? 'Pausar' : 'Reproduzir'}
-          </button>
-        )}
-      </figcaption>
-    </figure>
-  )
   return <>
     <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <div id="inicio" aria-hidden="true" />
@@ -170,14 +172,14 @@ export default function App({ catalog }: { catalog: boolean }) {
           <section id="video-dikaza" className="catalog-media" aria-labelledby="video-dikaza-title">
             <h2 id="video-dikaza-title" className="mb-5 text-3xl sm:text-4xl">Yakisoba Dikaza</h2>
             <p className="mb-4">Confira o preparo do prato no vídeo da Yakisoba Dikaza.</p>
-            {videoPresentation}
+            <ShowcaseVideo video={videos[1]!} autoPlay={playHeroVideo} />
           </section>
         </div>
       </section>
       ) : (<>
       <section ref={heroSection} className="hero">
         <div className="hero-image">
-          {videoPresentation}
+          <ShowcaseVideo video={videos[0]!} autoPlay={playHeroVideo} />
         </div>
         <div className="hero-content">
           <p className="eyebrow"><span className="makari-symbol" aria-hidden="true" /> FÁBRICA E DISTRIBUIDORA EM RECIFE</p>
@@ -296,13 +298,14 @@ export default function App({ catalog }: { catalog: boolean }) {
             </div>
           </div>
         </div>
-        <a className="catalog-video-link" href="#video-dikaza">Ver o preparo na Yakisoba Dikaza <span aria-hidden="true">↗</span></a>
+        <section className="catalog-media" aria-labelledby="home-video-dikaza-title">
+          <h2 id="home-video-dikaza-title" className="mb-5 text-3xl sm:text-4xl">Yakisoba Dikaza</h2>
+          <ShowcaseVideo video={videos[1]!} autoPlay={carouselVisible && playHeroVideo} />
+        </section>
       </section>
       <section id="clientes" className="clients" aria-labelledby="clientes-title">
         <figure className="clients-figure">
-          <div className="clients-photo-frame">
-            <img className="clients-photo" src={asset('clientes-caminhao-makari.png')} width="1600" height="1200" loading="lazy" alt="Marca e embalagens da Makari estampadas no caminhão da KarneKeijo" />
-          </div>
+          <img className="clients-photo" src={asset('clientes-caminhao-makari.png')} width="1600" height="1200" loading="lazy" alt="Caminhão da KarneKeijo com a marca e as embalagens da Makari" />
           <figcaption>Makari na distribuição da KarneKeijo</figcaption>
         </figure>
         <div className="clients-panel">
