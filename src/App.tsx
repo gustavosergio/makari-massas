@@ -23,6 +23,8 @@ export default function App({ catalog }: { catalog: boolean }) {
   const [playHeroVideo, setPlayHeroVideo] = useState(false)
   const [activeProduct, setActiveProduct] = useState(0)
   const [rotateProducts, setRotateProducts] = useState(true)
+  const [carouselVisible, setCarouselVisible] = useState(false)
+  const productStage = useRef<HTMLUListElement>(null)
   const [carouselHovered, setCarouselHovered] = useState(false)
   const [carouselFocused, setCarouselFocused] = useState(false)
   const [carouselTouching, setCarouselTouching] = useState(false)
@@ -62,10 +64,24 @@ export default function App({ catalog }: { catalog: boolean }) {
     document.addEventListener('keydown', close); return () => document.removeEventListener('keydown', close)
   }, [menu])
   useEffect(() => {
-    if (!catalog || !playHeroVideo || !rotateProducts || carouselHovered || carouselFocused || carouselTouching || zoomPhoto) return
+    const stage = productStage.current
+    if (!stage) return
+    if (!('IntersectionObserver' in window)) {
+      setCarouselVisible(true)
+      return
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      setCarouselVisible(Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.25))
+    }, { threshold: 0.25 })
+    observer.observe(stage)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!carouselVisible || !playHeroVideo || !rotateProducts || carouselHovered || carouselFocused || carouselTouching || zoomPhoto) return
     const timer = window.setTimeout(() => setActiveProduct(current => (current + 1) % products.length), 6500)
     return () => window.clearTimeout(timer)
-  }, [activeProduct, catalog, playHeroVideo, rotateProducts, carouselHovered, carouselFocused, carouselTouching, zoomPhoto])
+  }, [activeProduct, carouselVisible, playHeroVideo, rotateProducts, carouselHovered, carouselFocused, carouselTouching, zoomPhoto])
 
   function changeProduct(step: number) {
     setHoverZoom(null)
@@ -130,13 +146,43 @@ export default function App({ catalog }: { catalog: boolean }) {
       <section id="massas" className="section-space catalog" aria-labelledby="massas-title">
         <h1 id="massas-title" className="text-reveal mb-8 border-b border-white/35 pb-5 text-4xl sm:text-5xl">Macarrão para yakissoba</h1>
         <div className="catalog-layout">
+          <a className="text-link" href="#embalagens">Ver embalagens de 500 g, 1 kg e 5 kg</a>
+          <section id="video-dikaza" className="catalog-media" aria-labelledby="video-dikaza-title">
+            <h2 id="video-dikaza-title" className="mb-5 text-3xl sm:text-4xl">Yakisoba Dikaza</h2>
+            {videoPresentation}
+          </section>
+        </div>
+      </section>
+      ) : (<>
+      <section className="hero">
+        <div className="hero-image">
+          {videoPresentation}
+        </div>
+        <div className="hero-content">
+          <p className="eyebrow"><span className="makari-symbol" aria-hidden="true" /> FÁBRICA E DISTRIBUIDORA EM RECIFE</p>
+          <h1 className="hero-text-reveal">Macarrão para yakissoba <em>para o seu negócio.</em></h1>
+          <p className="hero-description">Fabricamos macarrão para yakissoba em Recife e entregamos para estabelecimentos em toda a Região Metropolitana do Recife e em Caruaru.</p>
+          <div className="hero-actions"><a className="button button-cream" href={whatsappLink('supply')}>Solicitar cotação pelo WhatsApp</a><a className="text-link" href="#embalagens">Ver macarrões</a></div>
+        </div>
+        <div className="hero-bottom flex justify-between"><span>MACARRÃO PARA YAKISSOBA · RECIFE, PE</span></div>
+      </section>
+      <div className="ribbon makari-ribbon">
+        <span>Fabricamos em Recife</span>
+        <i className="ribbon-logo" aria-hidden="true" />
+        <span>Especialistas em yakissoba</span>
+        <i className="ribbon-logo" aria-hidden="true" />
+        <span>Entregamos para estabelecimentos</span>
+      </div>
+      <section id="embalagens" className="section-space catalog" aria-labelledby="descubra-massas">
+        <h2 id="descubra-massas" className="text-reveal mb-7 text-4xl sm:text-5xl">Conheça nossos macarrões</h2>
+        <div className="catalog-layout">
           <div className="catalog-products" role="region" aria-label="Carrossel de embalagens"
             onMouseEnter={() => setCarouselHovered(true)} onMouseLeave={() => setCarouselHovered(false)}
             onFocusCapture={event => setCarouselFocused(event.target.matches(':focus-visible'))}
             onBlurCapture={event => {
               if (!event.currentTarget.contains(event.relatedTarget)) setCarouselFocused(false)
             }}>
-            <ul className="product-stage"
+            <ul ref={productStage} className="product-stage"
               onPointerDown={event => {
                 if (!event.isPrimary) return
                 suppressSwipeClick.current = false
@@ -223,54 +269,6 @@ export default function App({ catalog }: { catalog: boolean }) {
               </button>
             )}
           </div>
-          <section id="video-dikaza" className="catalog-media" aria-labelledby="video-dikaza-title">
-            <h2 id="video-dikaza-title" className="mb-5 text-3xl sm:text-4xl">Yakisoba Dikaza</h2>
-            {videoPresentation}
-          </section>
-        </div>
-      </section>
-      ) : (<>
-      <section className="hero">
-        <div className="hero-image">
-          {videoPresentation}
-        </div>
-        <div className="hero-content">
-          <p className="eyebrow"><span className="makari-symbol" aria-hidden="true" /> FÁBRICA E DISTRIBUIDORA EM RECIFE</p>
-          <h1 className="hero-text-reveal">Macarrão para yakissoba <em>para o seu negócio.</em></h1>
-          <p className="hero-description">Fabricamos macarrão para yakissoba em Recife e entregamos para estabelecimentos em toda a Região Metropolitana do Recife e em Caruaru.</p>
-          <div className="hero-actions"><a className="button button-cream" href={whatsappLink('supply')}>Solicitar cotação pelo WhatsApp</a><a className="text-link" href="#massas">Ver macarrões</a></div>
-        </div>
-        <div className="hero-bottom flex justify-between"><span>MACARRÃO PARA YAKISSOBA · RECIFE, PE</span></div>
-      </section>
-      <div className="ribbon makari-ribbon">
-        <span>Fabricamos em Recife</span>
-        <i className="ribbon-logo" aria-hidden="true" />
-        <span>Especialistas em yakissoba</span>
-        <i className="ribbon-logo" aria-hidden="true" />
-        <span>Entregamos para estabelecimentos</span>
-      </div>
-      <section className="section-space product-discovery" aria-labelledby="descubra-massas">
-        <h2 id="descubra-massas" className="text-reveal mb-7 text-4xl sm:text-5xl">Conheça nossos macarrões</h2>
-        <div className="product-discovery-grid">
-          <a className="product-discovery-card" href="#massas">
-            <div className="product-discovery-images" aria-hidden="true">
-              {products.map(({ weight, image }) => image
-                ? <img key={weight} src={asset(image)} alt="" loading="lazy" width="130" height="130" />
-                : null
-              )}
-            </div>
-            <div className="product-discovery-label">
-              <h3>Ver embalagens <span aria-hidden="true">↗</span></h3>
-              <p>500 g, 1 kg e 5 kg</p>
-            </div>
-          </a>
-          <a className="product-discovery-card" href="#video-dikaza">
-            <img className="product-discovery-poster" src={asset(videos[1]!.poster)} alt="" loading="lazy" width="720" height="1280" />
-            <div className="product-discovery-label">
-              <h3>Assistir ao vídeo <span aria-hidden="true">↗</span></h3>
-              <p>Yakisoba Dikaza</p>
-            </div>
-          </a>
         </div>
       </section>
       <section id="clientes" className="clients" aria-labelledby="clientes-title">
@@ -315,7 +313,7 @@ export default function App({ catalog }: { catalog: boolean }) {
           <p>Trabalhamos continuamente para garantir a qualidade de nossos produtos, entendendo que cada massa produzida faz parte de uma experiência que vai além da cozinha: chega aos restaurantes e, finalmente, à mesa de muitas famílias.</p>
           <p>Acreditamos que qualidade, dedicação e parceria são os ingredientes fundamentais para construir relações duradouras e crescer junto com nossos clientes.</p>
           <p><strong>MAKARI MASSAS ALIMENTÍCIAS:<br />Da nossa produção à mesa da sua família, qualidade em cada massa</strong></p>
-          <a className="text-link dark" href="#massas">Ver macarrões</a>
+          <a className="text-link dark" href="#embalagens">Ver macarrões</a>
         </div>
         <div id="pedidos" className="where">
           <h2 className="text-reveal">Pedidos e entregas</h2>
