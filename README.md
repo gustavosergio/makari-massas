@@ -35,7 +35,7 @@ A pasta `dist/` contém o resultado da compilação.
 - `src/styles.css`: direção de arte, responsividade e animações CSS. Rolagem nativa, foco visível, link de pular conteúdo e suporte a movimento reduzido.
 - `public/images/`: fotografias gastronômicas **ilustrativas geradas por IA**, convertidas para WebP. Não representam produtos preparados ou fotografados pela Makari. Não há embalagens simuladas.
 - `public/images/logo-makari.png`: logotipo oficial fornecido pela marca.
-- `public/images/compartilhamento.jpg`: imagem social 1200 × 630. Título, descrição e Open Graph em `index.html`.
+- `public/images/makari-yakissoba-compartilhamento.png`: logotipo oficial Makari Yakissoba para compartilhamento social (600 × 600). Título, descrição e Open Graph em `index.html`.
 
 ## Revisão de conteúdo e experiência
 
