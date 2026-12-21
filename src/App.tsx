@@ -25,6 +25,9 @@ export default function App({ catalog }: { catalog: boolean }) {
   const [rotateProducts, setRotateProducts] = useState(true)
   const [carouselHovered, setCarouselHovered] = useState(false)
   const [carouselFocused, setCarouselFocused] = useState(false)
+  const [carouselTouching, setCarouselTouching] = useState(false)
+  const swipeStart = useRef<{ pointer: number; x: number; y: number } | null>(null)
+  const suppressSwipeClick = useRef(false)
   const [playing, setPlaying] = useState(false)
   const [failedVideo, setFailedVideo] = useState<string>()
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -59,10 +62,10 @@ export default function App({ catalog }: { catalog: boolean }) {
     document.addEventListener('keydown', close); return () => document.removeEventListener('keydown', close)
   }, [menu])
   useEffect(() => {
-    if (!catalog || !playHeroVideo || !rotateProducts || carouselHovered || carouselFocused || zoomPhoto) return
+    if (!catalog || !playHeroVideo || !rotateProducts || carouselHovered || carouselFocused || carouselTouching || zoomPhoto) return
     const timer = window.setTimeout(() => setActiveProduct(current => (current + 1) % products.length), 6500)
     return () => window.clearTimeout(timer)
-  }, [activeProduct, catalog, playHeroVideo, rotateProducts, carouselHovered, carouselFocused, zoomPhoto])
+  }, [activeProduct, catalog, playHeroVideo, rotateProducts, carouselHovered, carouselFocused, carouselTouching, zoomPhoto])
 
   function changeProduct(step: number) {
     setHoverZoom(null)
@@ -129,11 +132,40 @@ export default function App({ catalog }: { catalog: boolean }) {
         <div className="catalog-layout">
           <div className="catalog-products" role="region" aria-label="Carrossel de embalagens"
             onMouseEnter={() => setCarouselHovered(true)} onMouseLeave={() => setCarouselHovered(false)}
-            onFocusCapture={() => setCarouselFocused(true)}
+            onFocusCapture={event => setCarouselFocused(event.target.matches(':focus-visible'))}
             onBlurCapture={event => {
               if (!event.currentTarget.contains(event.relatedTarget)) setCarouselFocused(false)
             }}>
-            <ul className="product-stage">
+            <ul className="product-stage"
+              onPointerDown={event => {
+                if (!event.isPrimary) return
+                suppressSwipeClick.current = false
+                if (event.pointerType !== 'touch') return
+                swipeStart.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY }
+                setCarouselTouching(true)
+              }}
+              onPointerUp={event => {
+                const start = swipeStart.current
+                if (start?.pointer !== event.pointerId) return
+                swipeStart.current = null
+                setCarouselTouching(false)
+                const horizontal = event.clientX - start.x
+                const vertical = event.clientY - start.y
+                if (Math.abs(horizontal) < 40 || Math.abs(horizontal) <= Math.abs(vertical) * 1.25) return
+                suppressSwipeClick.current = true
+                changeProduct(horizontal < 0 ? 1 : -1)
+              }}
+              onPointerCancel={event => {
+                if (swipeStart.current?.pointer !== event.pointerId) return
+                swipeStart.current = null
+                setCarouselTouching(false)
+              }}
+              onClickCapture={event => {
+                if (!suppressSwipeClick.current || event.detail === 0) return
+                suppressSwipeClick.current = false
+                event.preventDefault()
+                event.stopPropagation()
+              }}>
               {products.map(({ weight, image }, index) => {
                 const photo = image ? asset(image) : null
                 const offset = (index - activeProduct + products.length) % products.length

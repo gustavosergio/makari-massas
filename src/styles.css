@@ -385,6 +385,7 @@
   padding: 14px 0 22px;
   list-style: none;
   overflow: clip;
+  touch-action: pan-y pinch-zoom;
   isolation: isolate;
 }
 
