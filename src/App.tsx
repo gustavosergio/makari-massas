@@ -129,7 +129,6 @@ export default function App({ catalog }: { catalog: boolean }) {
       <button id="menu-toggle" className="menu-toggle" aria-expanded={menu} aria-controls="navigation" onClick={() => setMenu(!menu)}>{menu ? 'Fechar −' : 'Menu +'}</button>
       <nav id="navigation" className={menu ? 'navigation open' : 'navigation'} aria-label="Principal">
         <div className="nav-links">
-          <a href="#acoes" onClick={() => setMenu(false)}>Ações</a>
           <a href="#massas" onClick={() => setMenu(false)}>Macarrão para yakissoba</a>
           <a href="#pedidos" onClick={() => setMenu(false)}>Para estabelecimentos</a>
           <a href="#sobre" onClick={() => setMenu(false)}>Sobre a Makari</a>
