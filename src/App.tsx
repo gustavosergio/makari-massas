@@ -171,6 +171,20 @@ export default function App() {
           </ul>
         </div>
       </section>
+      <section id="amostra" className="bg-cream px-[7%] py-12 sm:py-16" aria-labelledby="amostra-title">
+        <div className="grid items-center gap-7 border-y border-makari/25 py-8 md:grid-cols-[1fr_auto] md:gap-12 md:py-10">
+          <div>
+            <p className="eyebrow mb-4 text-makari">PARA NOVOS CLIENTES</p>
+            <h2 id="amostra-title" className="text-reveal text-4xl sm:text-5xl">Venha pedir sua amostra</h2>
+            <p className="mt-4 max-w-xl text-stone-700">
+              Seu estabelecimento ainda não compra da Makari? Peça uma amostra de macarrão para yakissoba e experimente na sua cozinha.
+            </p>
+          </div>
+          <a className="button button-red justify-self-start" href={whatsappLink('sample')}>
+            Pedir amostra pelo WhatsApp
+          </a>
+        </div>
+      </section>
       <section className="find-us section-space">
         <div id="sobre" className="reveal">
           <p className="eyebrow">SOBRE A MAKARI</p>
