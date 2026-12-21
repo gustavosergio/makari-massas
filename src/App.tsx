@@ -83,7 +83,8 @@ export default function App({ catalog }: { catalog: boolean }) {
     return () => window.clearTimeout(timer)
   }, [activeProduct, carouselVisible, playHeroVideo, rotateProducts, carouselHovered, carouselFocused, carouselTouching, zoomPhoto])
 
-  function changeProduct(step: number) {
+  function changeProduct(step: number, pauseRotation = false) {
+    if (pauseRotation) setRotateProducts(false)
     setHoverZoom(null)
     setActiveProduct(current => (current + step + products.length) % products.length)
   }
@@ -254,20 +255,17 @@ export default function App({ catalog }: { catalog: boolean }) {
               })}
             </ul>
             <div className="product-controls">
-              <button type="button" aria-label="Embalagem anterior" onClick={() => changeProduct(-1)}>←</button>
-              <div className="product-selectors" role="group" aria-label="Escolher embalagem">
-                {products.map(({ weight }, index) => (
-                  <button key={weight} type="button" aria-pressed={activeProduct === index}
-                    onClick={() => changeProduct(index - activeProduct)}>{weight}</button>
-                ))}
-              </div>
-              <button type="button" aria-label="Próxima embalagem" onClick={() => changeProduct(1)}>→</button>
-            </div>
-            {playHeroVideo && (
-              <button className="product-rotation" type="button" onClick={() => setRotateProducts(value => !value)}>
-                {rotateProducts ? 'Pausar avanço automático' : 'Retomar avanço automático'}
+              <button type="button" aria-label="Embalagem anterior" onClick={() => changeProduct(-1, true)}>
+                <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M26 16H6m8-8-8 8 8 8" />
+                </svg>
               </button>
-            )}
+              <button type="button" aria-label="Próxima embalagem" onClick={() => changeProduct(1, true)}>
+                <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 16h20m-8-8 8 8-8 8" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </section>
