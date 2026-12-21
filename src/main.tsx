@@ -14,7 +14,31 @@ function Router() {
     return () => window.removeEventListener('hashchange', update)
   }, [])
 
+  React.useEffect(() => {
+    const root = document.documentElement
+    let lastY = Math.max(0, window.scrollY)
+
+    function updateNavigation() {
+      const y = Math.max(0, window.scrollY)
+      if (y <= 64) {
+        root.removeAttribute('data-nav-hidden')
+      } else if (Math.abs(y - lastY) >= 8) {
+        root.toggleAttribute('data-nav-hidden', y > lastY)
+      } else {
+        return
+      }
+      lastY = y
+    }
+
+    window.addEventListener('scroll', updateNavigation, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', updateNavigation)
+      root.removeAttribute('data-nav-hidden')
+    }
+  }, [])
+
   React.useLayoutEffect(() => {
+    document.documentElement.removeAttribute('data-nav-hidden')
     if (promotionHash || location.hash === '#inicio') window.scrollTo({ top: 0, behavior: 'instant' })
   }, [promotionHash])
 

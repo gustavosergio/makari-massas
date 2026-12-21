@@ -42,7 +42,8 @@ export default function App() {
   }, [menu])
   return <>
     <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
-    <header id="inicio" className="header">
+    <div id="inicio" aria-hidden="true" />
+    <header className="header">
       <a className="header-brand" href="#inicio" aria-label="Makari — início"><Brand /></a>
       <button id="menu-toggle" className="menu-toggle" aria-expanded={menu} aria-controls="navigation" onClick={() => setMenu(!menu)}>{menu ? 'Fechar −' : 'Menu +'}</button>
       <nav id="navigation" className={menu ? 'navigation open' : 'navigation'} aria-label="Principal">
@@ -99,7 +100,7 @@ export default function App() {
         <span>Entregamos para estabelecimentos</span>
       </div>
       <section id="massas" className="section-space catalog" aria-labelledby="massas-title">
-        <h2 id="massas-title" className="text-reveal mb-8 border-b border-makari/20 pb-5 text-4xl sm:text-5xl">Macarrão para yakissoba</h2>
+        <h2 id="massas-title" className="text-reveal mb-8 border-b border-white/35 pb-5 text-4xl sm:text-5xl">Macarrão para yakissoba</h2>
         <div className="catalog-products grid items-center gap-8 lg:grid-cols-2">
         <ul className="m-0 grid list-none grid-cols-1 gap-5 p-0 text-stone-900 sm:grid-cols-2">
           {[
@@ -175,11 +176,11 @@ export default function App() {
         </div>
       </section>
       <section id="amostra" className="sample-section px-[7%] py-12 sm:py-16" aria-labelledby="amostra-title">
-        <div className="grid items-center gap-7 border-y border-makari/25 py-8 md:grid-cols-[1fr_auto] md:gap-12 md:py-10">
+        <div className="grid items-center gap-7 border-y border-white/35 py-8 md:grid-cols-[1fr_auto] md:gap-12 md:py-10">
           <div>
-            <p className="eyebrow mb-4 text-makari">PARA NOVOS CLIENTES</p>
+            <p className="eyebrow mb-4">PARA NOVOS CLIENTES</p>
             <h2 id="amostra-title" className="text-reveal text-4xl sm:text-5xl">Venha pedir sua amostra</h2>
-            <p className="mt-4 max-w-xl text-stone-700">
+            <p className="mt-4 max-w-xl">
               Seu estabelecimento ainda não compra da Makari? Peça uma amostra de macarrão para yakissoba e experimente na sua cozinha.
             </p>
           </div>
