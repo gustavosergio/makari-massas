@@ -173,7 +173,7 @@ export default function App({ catalog }: { catalog: boolean }) {
         <i className="ribbon-logo" aria-hidden="true" />
         <span>Entregamos para estabelecimentos</span>
       </div>
-      <section id="embalagens" className="section-space catalog" aria-labelledby="descubra-massas">
+      <section id="embalagens" className="section-space catalog catalog-showcase" aria-labelledby="descubra-massas">
         <h2 id="descubra-massas" className="text-reveal mb-7 text-4xl sm:text-5xl">Conheça nossos macarrões</h2>
         <div className="catalog-layout">
           <div className="catalog-products" role="region" aria-label="Carrossel de embalagens"

@@ -423,3 +423,27 @@
 .product-rotation { display: block; margin: 12px auto 0; padding: 8px; color: white; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .catalog-media { width: min(100%, 340px); margin: clamp(48px, 8vw, 96px) auto 0; }
 .catalog-media .hero-video-frame { border-radius: 10px; }
+
+.catalog.catalog-showcase {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.catalog-showcase h2#descubra-massas,
+.catalog-showcase .product-rotation { color: var(--red); }
+
+.catalog-showcase .product-slide {
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 30px #53242b22;
+}
+
+.catalog-showcase .product-controls button {
+  background: var(--paper);
+  color: var(--red);
+  border-color: var(--red);
+}
+
+.catalog-showcase .product-controls button[aria-pressed="true"] {
+  background: var(--red);
+  color: white;
+}
