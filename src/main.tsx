@@ -8,6 +8,8 @@ function Router() {
   const [hash, setHash] = React.useState(location.hash)
   const promotionHash = ['#acoes', '#admin', '#demo', '#demo-admin'].includes(hash) ? hash : null
 
+  const catalog = hash === '#massas'
+
   React.useEffect(() => {
     const update = () => setHash(location.hash)
     window.addEventListener('hashchange', update)
@@ -39,10 +41,14 @@ function Router() {
 
   React.useLayoutEffect(() => {
     document.documentElement.removeAttribute('data-nav-hidden')
-    if (promotionHash || location.hash === '#inicio') window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [promotionHash])
+    if (promotionHash || catalog || !location.hash || location.hash === '#inicio') {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    } else {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+    }
+  }, [promotionHash, catalog])
 
   if (promotionHash) return <Promotion key={promotionHash} admin={promotionHash === '#admin' || promotionHash === '#demo-admin'} demo={promotionHash.startsWith('#demo')} />
-  return <App />
+  return <App key={catalog ? 'catalog' : 'home'} catalog={catalog} />
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode><Router /></React.StrictMode>)

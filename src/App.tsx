@@ -8,17 +8,23 @@ const videos = [
   { file: 'yakissoba-dikaza.mp4', poster: 'yakissoba-dikaza-capa.jpg', source: 'Yakisoba Dikaza' },
 ]
 
+const products = [
+  { weight: '500 g', image: 'makari-yakissoba-500g.png' },
+  { weight: '1 kg', image: 'makari-yakissoba-1kg.png' },
+]
+const productName = 'Macarrão para yakissoba'
+
 function Brand() {
   return <img className="brand-logo" src={asset('logo-makari.png')} alt="" width="150" height="150" />
 }
-export default function App() {
+export default function App({ catalog }: { catalog: boolean }) {
   const [menu, setMenu] = useState(false)
   const [playHeroVideo, setPlayHeroVideo] = useState(false)
-  const [activeVideo, setActiveVideo] = useState(0)
+  const [activeProduct, setActiveProduct] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [failedVideo, setFailedVideo] = useState<string>()
   const videoRef = useRef<HTMLVideoElement>(null)
-  const video = videos[activeVideo]!
+  const video = catalog ? videos[1]! : videos[0]!
   const photoDialog = useRef<HTMLDialogElement>(null)
   const [hoverZoom, setHoverZoom] = useState<{ src: string; x: number; y: number } | null>(null)
   const [zoomPhoto, setZoomPhoto] = useState<{ src: string; label: string } | null>(null)
@@ -48,6 +54,34 @@ export default function App() {
     const close = (e: KeyboardEvent) => { if (e.key === 'Escape' && menu && !photoDialog.current?.open) { setMenu(false); document.getElementById('menu-toggle')?.focus() } }
     document.addEventListener('keydown', close); return () => document.removeEventListener('keydown', close)
   }, [menu])
+  const videoPresentation = (
+    <figure className="hero-video" aria-label={`Apresentação do yakissoba de ${video.source}`}>
+      <div className="hero-video-frame">
+        {failedVideo === video.file ? (
+          <img src={asset(video.poster)} width="720" height="1280" alt={`Yakissoba preparado por ${video.source}`} />
+        ) : (
+          <video key={video.file} ref={videoRef} autoPlay={playHeroVideo} muted loop playsInline preload={playHeroVideo ? 'metadata' : 'none'}
+            width="720" height="1280" poster={asset(video.poster)} src={asset(video.file)}
+            aria-label={`Vídeo de yakissoba de ${video.source}`}
+            onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+            onError={() => { setPlaying(false); setFailedVideo(video.file) }} />
+        )}
+      </div>
+      <figcaption className="video-carousel-controls">
+        <span>Vídeo fornecido por {video.source}</span>
+        {failedVideo !== video.file && (
+          <button type="button" onClick={() => {
+            const player = videoRef.current
+            if (!player) return
+            if (player.paused) void player.play().catch(() => setPlaying(false))
+            else player.pause()
+          }}>
+            {playing ? 'Pausar' : 'Reproduzir'}
+          </button>
+        )}
+      </figcaption>
+    </figure>
+  )
   return <>
     <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <div id="inicio" aria-hidden="true" />
@@ -74,41 +108,62 @@ export default function App() {
       </nav>
     </header>
     <main id="conteudo" className="page-content">
+      {catalog ? (
+      <section id="massas" className="section-space catalog" aria-labelledby="massas-title">
+        <h1 id="massas-title" className="text-reveal mb-8 border-b border-white/35 pb-5 text-4xl sm:text-5xl">Macarrão para yakissoba</h1>
+        <div className="catalog-layout">
+          <div className="catalog-products" aria-label="Carrossel de embalagens">
+            <div className="video-carousel-options mb-4" role="group" aria-label="Escolher embalagem">
+              {products.map(({ weight }, index) => (
+                <button key={weight} type="button" aria-pressed={activeProduct === index}
+                  onClick={() => { setHoverZoom(null); setActiveProduct(index) }}>
+                  {weight}
+                </button>
+              ))}
+            </div>
+            <ul className="m-0 list-none p-0 text-stone-900">
+                {products.map(({ weight, image }, index) => {
+                  const photo = asset(image)
+                  return (
+                    <li key={weight} hidden={index !== activeProduct} className="product-slide rounded-xl border border-stone-200 bg-white p-5">
+                        <button type="button" className="product-photo-zoom mb-4 cursor-zoom-in" aria-label={`Ampliar embalagem de ${weight}`}
+                          onPointerMove={event => {
+                            if (event.pointerType !== 'mouse') return
+                            const bounds = event.currentTarget.getBoundingClientRect()
+                            setHoverZoom({
+                              src: photo,
+                              x: 100 * (event.clientX - bounds.left) / bounds.width,
+                              y: 100 * (event.clientY - bounds.top) / bounds.height,
+                            })
+                          }}
+                          onPointerLeave={() => setHoverZoom(null)}
+                          onClick={() => {
+                          setHoverZoom(null)
+                          setZoomPhoto({ src: photo, label: `Embalagem Makari de ${productName} de ${weight}` })
+                          photoDialog.current?.showModal()
+                        }}>
+                        <img src={photo} loading="lazy" width="640" height="640" alt={`Embalagem Makari de ${productName} de ${weight}`} />
+                        {hoverZoom?.src === photo && <span className="product-zoom-inline" aria-hidden="true" style={{ backgroundImage: `url(${photo})`, backgroundPosition: `${hoverZoom.x}% ${hoverZoom.y}%` }} />}
+                        </button>
+                      <p className="text-sm font-semibold text-stone-600">Makari</p>
+                      <h3 className="mt-1! mb-6! font-sans! text-lg font-bold! tracking-normal!">{productName} · {weight}</h3>
+                      <a className="mt-auto bg-makari px-3 py-3 text-center text-sm font-semibold text-white! hover:bg-red-800"
+                        href={`${business.whatsapp}?text=${encodeURIComponent(`Olá! Gostaria de consultar a disponibilidade de ${productName} (${weight}).`)}`}
+                        aria-label={`Consultar ${productName} de ${weight} pelo WhatsApp`}>
+                        Consultar pelo WhatsApp
+                      </a>
+                    </li>
+                  )
+                })}
+            </ul>
+          </div>
+          <div className="catalog-media">{videoPresentation}</div>
+        </div>
+      </section>
+      ) : (<>
       <section className="hero">
         <div className="hero-image">
-          <figure className="hero-video" aria-label="Vídeos de apresentação do yakissoba">
-            <div className="hero-video-frame">
-              {failedVideo === video.file ? (
-                <img src={asset(video.poster)} width="720" height="1280" alt={`Yakissoba preparado por ${video.source}`} />
-              ) : (
-                <video key={video.file} ref={videoRef} autoPlay={playHeroVideo} muted loop playsInline preload={playHeroVideo ? 'metadata' : 'none'}
-                  width="720" height="1280" poster={asset(video.poster)} src={asset(video.file)}
-                  aria-label={`Vídeo de yakissoba de ${video.source}`}
-                  onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-                  onError={() => { setPlaying(false); setFailedVideo(video.file) }} />
-              )}
-            </div>
-            <figcaption className="video-carousel-controls">
-              <div className="video-carousel-options" role="group" aria-label="Escolher vídeo">
-                {videos.map(({ file, source }, index) => (
-                  <button key={file} type="button" aria-pressed={activeVideo === index}
-                    onClick={() => { if (activeVideo !== index) { setPlaying(false); setActiveVideo(index) } }}>
-                    {source}
-                  </button>
-                ))}
-              </div>
-              {failedVideo !== video.file && (
-                <button type="button" onClick={() => {
-                  const player = videoRef.current
-                  if (!player) return
-                  if (player.paused) void player.play().catch(() => setPlaying(false))
-                  else player.pause()
-                }}>
-                  {playing ? 'Pausar' : 'Reproduzir'}
-                </button>
-              )}
-            </figcaption>
-          </figure>
+          {videoPresentation}
         </div>
         <div className="hero-content">
           <p className="eyebrow"><span className="makari-symbol" aria-hidden="true" /> FÁBRICA E DISTRIBUIDORA EM RECIFE</p>
@@ -125,48 +180,6 @@ export default function App() {
         <i className="ribbon-logo" aria-hidden="true" />
         <span>Entregamos para estabelecimentos</span>
       </div>
-      <section id="massas" className="section-space catalog" aria-labelledby="massas-title">
-        <h2 id="massas-title" className="text-reveal mb-8 border-b border-white/35 pb-5 text-4xl sm:text-5xl">Macarrão para yakissoba</h2>
-        <div className="catalog-products mx-auto max-w-4xl">
-        <ul className="m-0 grid list-none grid-cols-1 gap-5 p-0 text-stone-900 sm:grid-cols-2">
-          {[
-            { name: 'Macarrão para yakissoba', weight: '500 g', photo: asset('makari-yakissoba-500g.png') },
-            { name: 'Macarrão para yakissoba', weight: '1 kg', photo: asset('makari-yakissoba-1kg.png') },
-          ].map(({ name, weight, photo }) => (
-            <li key={weight ? `${name}-${weight}` : name} className="flex flex-col border border-stone-200 bg-white p-4">
-              {photo && (
-                <button type="button" className="product-photo-zoom mb-4 cursor-zoom-in" aria-label={`Ampliar embalagem de ${weight}`}
-                  onPointerMove={event => {
-                    if (event.pointerType !== 'mouse') return
-                    const bounds = event.currentTarget.getBoundingClientRect()
-                    setHoverZoom({
-                      src: photo,
-                      x: 100 * (event.clientX - bounds.left) / bounds.width,
-                      y: 100 * (event.clientY - bounds.top) / bounds.height,
-                    })
-                  }}
-                  onPointerLeave={() => setHoverZoom(null)}
-                  onClick={() => {
-                  setHoverZoom(null)
-                  setZoomPhoto({ src: photo, label: `Embalagem Makari de ${name} de ${weight}` })
-                  photoDialog.current?.showModal()
-                }}>
-                <img src={photo} loading="lazy" width="640" height="640" alt={`Embalagem Makari de ${name}${weight ? ` de ${weight}` : ''}`} />
-                {hoverZoom?.src === photo && <span className="product-zoom-inline" aria-hidden="true" style={{ backgroundImage: `url(${photo})`, backgroundPosition: `${hoverZoom.x}% ${hoverZoom.y}%` }} />}
-                </button>
-              )}
-              <p className="text-sm font-semibold text-stone-600">Makari</p>
-              <h3 className="mt-1! mb-6! font-sans! text-lg font-bold! tracking-normal!">{name}{weight && ` · ${weight}`}</h3>
-              <a className="mt-auto bg-makari px-3 py-3 text-center text-sm font-semibold text-white! hover:bg-red-800"
-                href={`${business.whatsapp}?text=${encodeURIComponent(`Olá! Gostaria de consultar a disponibilidade de ${name}${weight ? ` (${weight})` : ''}.`)}`}
-                aria-label={`Consultar ${name}${weight ? ` de ${weight}` : ''} pelo WhatsApp`}>
-                Consultar pelo WhatsApp
-              </a>
-            </li>
-          ))}
-        </ul>
-        </div>
-      </section>
       <section id="clientes" className="clients" aria-labelledby="clientes-title">
         <img className="clients-photo" src={asset('clientes-caminhao-makari.png')} width="1600" height="1200" loading="lazy" alt="Caminhão da KarneKeijo com a marca e as embalagens do macarrão Makari na lateral" />
         <div className="clients-panel">
@@ -218,6 +231,7 @@ export default function App() {
           <a className="button button-red" href={whatsappLink('supply')}>Solicitar cotação pelo WhatsApp</a>
         </div>
       </section>
+      </>)}
     </main>
     <dialog ref={photoDialog} className="product-zoom" aria-label="Foto ampliada da embalagem">
       <form method="dialog"><button type="submit">Fechar</button></form>
@@ -250,7 +264,7 @@ export default function App() {
       </div>
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} Makari · Recife, Pernambuco</span>
-        <a href="#inicio">Voltar ao topo</a>
+        <a href={catalog ? "#massas" : "#inicio"}>Voltar ao topo</a>
       </div>
     </footer>
   </>
