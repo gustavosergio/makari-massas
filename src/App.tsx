@@ -223,7 +223,10 @@ export default function App({ catalog }: { catalog: boolean }) {
               </button>
             )}
           </div>
-          <div className="catalog-media">{videoPresentation}</div>
+          <section id="video-dikaza" className="catalog-media" aria-labelledby="video-dikaza-title">
+            <h2 id="video-dikaza-title" className="mb-5 text-3xl sm:text-4xl">Yakisoba Dikaza</h2>
+            {videoPresentation}
+          </section>
         </div>
       </section>
       ) : (<>
@@ -246,6 +249,30 @@ export default function App({ catalog }: { catalog: boolean }) {
         <i className="ribbon-logo" aria-hidden="true" />
         <span>Entregamos para estabelecimentos</span>
       </div>
+      <section className="section-space product-discovery" aria-labelledby="descubra-massas">
+        <h2 id="descubra-massas" className="text-reveal mb-7 text-4xl sm:text-5xl">Conheça nossos macarrões</h2>
+        <div className="product-discovery-grid">
+          <a className="product-discovery-card" href="#massas">
+            <div className="product-discovery-images" aria-hidden="true">
+              {products.map(({ weight, image }) => image
+                ? <img key={weight} src={asset(image)} alt="" loading="lazy" width="130" height="130" />
+                : null
+              )}
+            </div>
+            <div className="product-discovery-label">
+              <h3>Ver embalagens <span aria-hidden="true">↗</span></h3>
+              <p>500 g, 1 kg e 5 kg</p>
+            </div>
+          </a>
+          <a className="product-discovery-card" href="#video-dikaza">
+            <img className="product-discovery-poster" src={asset(videos[1]!.poster)} alt="" loading="lazy" width="720" height="1280" />
+            <div className="product-discovery-label">
+              <h3>Assistir ao vídeo <span aria-hidden="true">↗</span></h3>
+              <p>Yakisoba Dikaza</p>
+            </div>
+          </a>
+        </div>
+      </section>
       <section id="clientes" className="clients" aria-labelledby="clientes-title">
         <img className="clients-photo" src={asset('clientes-caminhao-makari.png')} width="1600" height="1200" loading="lazy" alt="Caminhão da KarneKeijo com a marca e as embalagens do macarrão Makari na lateral" />
         <div className="clients-panel">
