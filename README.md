@@ -1,26 +1,32 @@
 # Makari — site institucional
 
-React + TypeScript + Tailwind CSS 4, com Vite. Site estático, sem backend, coleta de dados ou deploy automático.
+O site institucional e a promoção da Makari estão em [makarimassas.vercel.app](https://makarimassas.vercel.app/). O frontend usa React, TypeScript, Tailwind CSS 4 e Vite. A promoção usa Supabase.
+
+## Publicação
+
+O projeto na Vercel está conectado ao repositório [gustavosergio/makari-massas](https://github.com/gustavosergio/makari-massas). Cada push para a branch de produção `codex/site-makari` inicia um deploy que atualiza o domínio após um build bem-sucedido.
+
+A Vercel usa Node.js 24, executa `npm run build` e publica a pasta `dist/`. A promoção usa as variáveis de produção `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` configuradas no projeto da Vercel.
+
+O [endereço do GitHub Pages](https://gustavosergio.github.io/makari-massas/) também é publicado pelo workflow `pages.yml`.
 
 ## Desenvolvimento
 
-Node.js 22.12+ (validado com 24.22.2).
-
-As dependências desta sessão foram recuperadas do cache local, pois a rede está restrita. Não há lockfile distribuído: o cache não contém metadados completos das dependências opcionais de outras plataformas. Execute `npm install` com rede habilitada para gerar o `package-lock.json` completo e versioná-lo antes da publicação.
+Use Node.js 24 para reproduzir o ambiente de produção.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Acesse http://localhost:5173. Para produção:
+Acesse [localhost:5173](http://localhost:5173). Para testar a promoção localmente, copie `.env.example` para `.env.local` e preencha as variáveis do Supabase.
 
 ```sh
 npm run build
 npm run preview
 ```
 
-A pasta `dist/` contém o resultado da compilação. Nenhum deploy foi realizado.
+A pasta `dist/` contém o resultado da compilação.
 
 ## Conteúdo e identidade
 
@@ -31,34 +37,12 @@ A pasta `dist/` contém o resultado da compilação. Nenhum deploy foi realizado
 - `public/images/logo-makari.png`: logotipo oficial fornecido pela marca.
 - `public/images/compartilhamento.jpg`: imagem social 1200 × 630. Título, descrição e Open Graph em `index.html`.
 
-## Antes da publicação
+## Revisão de conteúdo e experiência
 
 1. Aprovar textos e direção visual com o dono; confirmar nome comercial completo.
 2. Receber fotografias oficiais das massas, embalagens e fábrica, se disponíveis.
 3. Confirmar endereço, horários e link correto do Google Maps. O botão de rota só aparece com endereço e Maps preenchidos.
 4. Confirmar pontos de venda e links dos supermercados; adicionar em `business.retailers`.
 5. Confirmar condições comerciais com a equipe. Não foram publicados preços, pesos, pedido mínimo, certificações ou depoimentos.
-6. Escolher domínio; substituir `og:image` pelo URL absoluto no domínio final, adicionar `og:url` e canonical. Validar o cartão social no domínio publicado.
+6. Validar o cartão de compartilhamento no domínio publicado.
 7. Executar revisão visual real em desktop e celular, navegação completa por teclado, menu móvel e modo de movimento reduzido.
-
-## Validação desta entrega
-
-- TypeScript e build Vite: aprovados.
-- Verificação por renderização estática: 19 links válidos estruturalmente, 9 links de WhatsApp com o número solicitado, mensagem comercial exata, destinos das âncoras e imagens locais presentes.
-- CSS inclui modo reduzido sem animações/transições e rolagem automática; conteúdo não depende de opacidade zero ou tela de carregamento.
-- **Limitações do ambiente:** navegador de automação indisponível; servidor local bloqueado com `listen EPERM`; portanto inspeção visual desktop/celular e interação real por teclado/WhatsApp não foram executadas.
-- **Versionamento bloqueado:** `.git` somente leitura; repositório remoto consultado e vazio, sem branches. Git por rede indisponível e integração GitHub retornou 403 na criação de arquivo. Nenhuma branch ou commit foi enviado. Branch prevista: `codex/site-makari`.
-
-## Envio após liberar Git
-
-Como o remoto estava vazio durante a inspeção, confirme novamente o estado antes de iniciar. Com a pasta `.git` liberada e acesso ao GitHub:
-
-```sh
-git init -b codex/site-makari
-git remote add origin https://github.com/gustavosergio/makari-massas.git
-git add .gitignore README.md package.json index.html tsconfig.json vite.config.ts src public
-git commit -m "feat: cria site institucional Makari com direção editorial e contato comercial"
-git push -u origin codex/site-makari
-```
-
-Se o remoto passar a conter histórico, integre-o antes do envio; não use force push.
