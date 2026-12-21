@@ -16,16 +16,22 @@ export default function App() {
   const [zoomPhoto, setZoomPhoto] = useState<{ src: string; label: string } | null>(null)
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)')
+    const revealElements = document.querySelectorAll('.reveal, .text-reveal')
     let observer: IntersectionObserver | undefined
     function setup() {
       setPlayHeroVideo(!media.matches)
       observer?.disconnect()
-      document.querySelectorAll('.reveal').forEach(el => el.classList.remove('waiting'))
-      if (media.matches) return
+      revealElements.forEach(el => el.classList.remove('waiting'))
+      if (media.matches || !('IntersectionObserver' in window)) return
       observer = new IntersectionObserver(entries => entries.forEach(entry => {
         if (entry.isIntersecting) { entry.target.classList.remove('waiting'); observer?.unobserve(entry.target) }
       }), { threshold: .08 })
-      document.querySelectorAll('.reveal').forEach(el => { if (el.getBoundingClientRect().top > innerHeight) el.classList.add('waiting'); observer?.observe(el) })
+      revealElements.forEach(el => {
+        if (el.getBoundingClientRect().top >= innerHeight) {
+          el.classList.add('waiting')
+          observer?.observe(el)
+        }
+      })
     }
     setup(); media.addEventListener('change', setup)
     return () => { observer?.disconnect(); media.removeEventListener('change', setup) }
@@ -76,7 +82,7 @@ export default function App() {
         </div>
         <div className="hero-content">
           <p className="eyebrow intro-1"><span className="makari-symbol" aria-hidden="true" /> FÁBRICA E DISTRIBUIDORA EM RECIFE</p>
-          <h1 className="intro-2">Macarrão para yakissoba <em>para o seu negócio.</em></h1>
+          <h1 className="hero-text-reveal">Macarrão para yakissoba <em>para o seu negócio.</em></h1>
           <p className="hero-description intro-3">Fabricamos macarrão para yakissoba em Recife e entregamos para estabelecimentos em toda a Região Metropolitana do Recife e em Caruaru.</p>
           <div className="hero-actions intro-3"><a className="button button-cream" href={whatsappLink('supply')}>Solicitar cotação pelo WhatsApp</a><a className="text-link" href="#massas">Ver macarrões</a></div>
         </div>
@@ -90,7 +96,7 @@ export default function App() {
         <span>Entregamos para estabelecimentos</span>
       </div>
       <section id="massas" className="section-space catalog" aria-labelledby="massas-title">
-        <h2 id="massas-title" className="mb-8 border-b border-white/25 pb-5 text-4xl sm:text-5xl">Macarrão para yakissoba</h2>
+        <h2 id="massas-title" className="text-reveal mb-8 border-b border-white/25 pb-5 text-4xl sm:text-5xl">Macarrão para yakissoba</h2>
         <div className="catalog-products grid items-center gap-8 lg:grid-cols-2">
         <ul className="m-0 grid list-none grid-cols-1 gap-5 p-0 text-stone-900 sm:grid-cols-2">
           {[
@@ -149,7 +155,7 @@ export default function App() {
       <section id="clientes" className="clients" aria-labelledby="clientes-title">
         <img className="clients-photo" src={asset('clientes-caminhao-makari.png')} width="1600" height="1200" loading="lazy" alt="Caminhão da KarneKeijo com a marca e as embalagens do macarrão Makari na lateral" />
         <div className="clients-panel">
-          <h2 id="clientes-title" className="text-4xl sm:text-5xl">Alguns de nossos clientes</h2>
+          <h2 id="clientes-title" className="text-reveal text-4xl sm:text-5xl">Alguns de nossos clientes</h2>
           <ul className="mt-7 grid max-w-sm list-none grid-cols-2 gap-3 p-0">
             {[
               'KarneKeijo',
@@ -177,7 +183,7 @@ export default function App() {
           <a className="text-link dark" href="#massas">Ver macarrões</a>
         </div>
         <div id="pedidos" className="where reveal">
-          <h2>Pedidos e entregas</h2>
+          <h2 className="text-reveal">Pedidos e entregas</h2>
           <p>Fornecemos macarrão para yakissoba em embalagens de 500 g, 1 kg e 5 kg, com entregas para estabelecimentos em toda a Região Metropolitana do Recife e em Caruaru.</p>
           <p>Informe sua cidade e a quantidade desejada pelo WhatsApp para consultar preços e prazos de entrega.</p>
           <a className="button button-red" href={whatsappLink('supply')}>Solicitar cotação pelo WhatsApp</a>
