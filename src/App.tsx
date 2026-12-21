@@ -79,7 +79,7 @@ export default function App({ catalog }: { catalog: boolean }) {
 
   useEffect(() => {
     if (!carouselVisible || !playHeroVideo || !rotateProducts || carouselHovered || carouselFocused || carouselTouching || zoomPhoto) return
-    const timer = window.setTimeout(() => setActiveProduct(current => (current + 1) % products.length), 6500)
+    const timer = window.setTimeout(() => setActiveProduct(current => (current + 1) % products.length), 3000)
     return () => window.clearTimeout(timer)
   }, [activeProduct, carouselVisible, playHeroVideo, rotateProducts, carouselHovered, carouselFocused, carouselTouching, zoomPhoto])
 
