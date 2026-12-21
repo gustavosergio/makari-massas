@@ -24,6 +24,8 @@ function Brand() {
 }
 export default function App({ catalog }: { catalog: boolean }) {
   const [menu, setMenu] = useState(false)
+  const heroSection = useRef<HTMLElement>(null)
+  const [showSampleShortcut, setShowSampleShortcut] = useState(catalog)
   const [playHeroVideo, setPlayHeroVideo] = useState(false)
   const [activeProduct, setActiveProduct] = useState(0)
   const [rotateProducts, setRotateProducts] = useState(true)
@@ -67,6 +69,20 @@ export default function App({ catalog }: { catalog: boolean }) {
     const close = (e: KeyboardEvent) => { if (e.key === 'Escape' && menu && !photoDialog.current?.open) { setMenu(false); document.getElementById('menu-toggle')?.focus() } }
     document.addEventListener('keydown', close); return () => document.removeEventListener('keydown', close)
   }, [menu])
+  useEffect(() => {
+    const hero = heroSection.current
+    if (!hero) return
+    if (!('IntersectionObserver' in window)) {
+      setShowSampleShortcut(true)
+      return
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowSampleShortcut(Boolean(entry && !entry.isIntersecting))
+    })
+    observer.observe(hero)
+    return () => observer.disconnect()
+  }, [])
+
   useEffect(() => {
     const stage = productStage.current
     if (!stage) return
@@ -129,7 +145,7 @@ export default function App({ catalog }: { catalog: boolean }) {
       <button id="menu-toggle" className="menu-toggle" aria-expanded={menu} aria-controls="navigation" onClick={() => setMenu(!menu)}>{menu ? 'Fechar −' : 'Menu +'}</button>
       <nav id="navigation" className={menu ? 'navigation open' : 'navigation'} aria-label="Principal">
         <div className="nav-links">
-          <a href="#massas" onClick={() => setMenu(false)}>Macarrão para yakissoba</a>
+          <a href="#embalagens" onClick={() => setMenu(false)}>Macarrões</a>
           <a href="#pedidos" onClick={() => setMenu(false)}>Para estabelecimentos</a>
           <a href="#sobre" onClick={() => setMenu(false)}>Sobre a Makari</a>
         </div>
@@ -153,12 +169,13 @@ export default function App({ catalog }: { catalog: boolean }) {
           <a className="text-link" href="#embalagens">Ver embalagens de 500 g, 1 kg e 5 kg</a>
           <section id="video-dikaza" className="catalog-media" aria-labelledby="video-dikaza-title">
             <h2 id="video-dikaza-title" className="mb-5 text-3xl sm:text-4xl">Yakisoba Dikaza</h2>
+            <p className="mb-4">Confira o preparo do prato no vídeo da Yakisoba Dikaza.</p>
             {videoPresentation}
           </section>
         </div>
       </section>
       ) : (<>
-      <section className="hero">
+      <section ref={heroSection} className="hero">
         <div className="hero-image">
           {videoPresentation}
         </div>
@@ -166,7 +183,7 @@ export default function App({ catalog }: { catalog: boolean }) {
           <p className="eyebrow"><span className="makari-symbol" aria-hidden="true" /> FÁBRICA E DISTRIBUIDORA EM RECIFE</p>
           <h1 className="hero-text-reveal">Macarrão para yakissoba <em>para o seu negócio.</em></h1>
           <p className="hero-description">Fabricamos macarrão para yakissoba em Recife e entregamos para estabelecimentos em toda a Região Metropolitana do Recife e em Caruaru.</p>
-          <div className="hero-actions"><a className="button whatsapp-button" href={whatsappLink('supply')}>Solicitar cotação pelo WhatsApp</a><a className="text-link" href="#embalagens">Ver macarrões</a></div>
+          <div className="hero-actions"><a className="button whatsapp-button" href={whatsappLink('sample')}>Pedir amostra pelo WhatsApp</a><a className="text-link" href="#embalagens">Ver macarrões</a></div>
         </div>
         <div className="hero-bottom flex justify-between"><span>MACARRÃO PARA YAKISSOBA · RECIFE, PE</span></div>
       </section>
@@ -178,7 +195,8 @@ export default function App({ catalog }: { catalog: boolean }) {
         <span>Entregamos para estabelecimentos</span>
       </div>
       <section id="embalagens" className="section-space catalog catalog-showcase" aria-labelledby="descubra-massas">
-        <h2 id="descubra-massas" className="text-reveal mb-7 text-4xl sm:text-5xl">Conheça nossos macarrões</h2>
+        <h2 id="descubra-massas" className="text-reveal text-4xl sm:text-5xl">Macarrão para yakissoba</h2>
+        <p className="mt-4 mb-7 max-w-xl">Embalagens de 500 g, 1 kg e 5 kg para cozinhas profissionais.</p>
         <div className="catalog-layout">
           <div className="catalog-products" role="region" aria-label="Carrossel de embalagens"
             onMouseEnter={() => setCarouselHovered(true)} onMouseLeave={() => setCarouselHovered(false)}
@@ -221,38 +239,45 @@ export default function App({ catalog }: { catalog: boolean }) {
                 const offset = (index - activeProduct + products.length) % products.length
                 const position = offset === 0 ? 'current' : offset === 1 ? 'next' : 'previous'
                 return (
-                  <li key={weight} className="product-slide" data-position={position} inert={offset !== 0}>
-                    {photo ? (
-                      <button type="button" className="product-photo-zoom" aria-label={`Ampliar embalagem de ${weight}`}
-                        onPointerMove={event => {
-                          if (event.pointerType !== 'mouse') return
-                          const bounds = event.currentTarget.getBoundingClientRect()
-                          setHoverZoom({
-                            src: photo,
-                            x: 100 * (event.clientX - bounds.left) / bounds.width,
-                            y: 100 * (event.clientY - bounds.top) / bounds.height,
-                          })
-                        }}
-                        onPointerLeave={() => setHoverZoom(null)}
-                        onClick={() => {
-                          setHoverZoom(null)
-                          setZoomPhoto({ src: photo, label: `Embalagem Makari de ${productName} de ${weight}` })
-                          photoDialog.current?.showModal()
-                        }}>
-                        <img src={photo} width="640" height="640" alt={`Embalagem Makari de ${productName} de ${weight}`} />
-                        {hoverZoom?.src === photo && <span className="product-zoom-inline" aria-hidden="true" style={{ backgroundImage: `url(${photo})`, backgroundPosition: `${hoverZoom.x}% ${hoverZoom.y}%` }} />}
-                      </button>
-                    ) : (
-                      <div className="product-format">
-                        <span aria-hidden="true">{weight}</span>
-                        <p>Embalagem para estabelecimentos</p>
-                      </div>
+                  <li key={weight} className="product-slide" data-position={position}>
+                    <div className="product-slide-content" inert={offset !== 0}>
+                      {photo ? (
+                        <button type="button" className="product-photo-zoom" aria-label={`Ampliar embalagem de ${weight}`}
+                          onPointerMove={event => {
+                            if (event.pointerType !== 'mouse') return
+                            const bounds = event.currentTarget.getBoundingClientRect()
+                            setHoverZoom({
+                              src: photo,
+                              x: 100 * (event.clientX - bounds.left) / bounds.width,
+                              y: 100 * (event.clientY - bounds.top) / bounds.height,
+                            })
+                          }}
+                          onPointerLeave={() => setHoverZoom(null)}
+                          onClick={() => {
+                            setHoverZoom(null)
+                            setZoomPhoto({ src: photo, label: `Embalagem Makari de ${productName} de ${weight}` })
+                            photoDialog.current?.showModal()
+                          }}>
+                          <img src={photo} width="640" height="640" alt={`Embalagem Makari de ${productName} de ${weight}`} />
+                          {hoverZoom?.src === photo && <span className="product-zoom-inline" aria-hidden="true" style={{ backgroundImage: `url(${photo})`, backgroundPosition: `${hoverZoom.x}% ${hoverZoom.y}%` }} />}
+                        </button>
+                      ) : (
+                        <p className="product-foodservice">Formato para cozinhas profissionais</p>
+                      )}
+                      <h3><span className="product-slide-name">{productName}</span><span className="product-slide-weight">{weight}</span></h3>
+                      <a className="product-inquiry whatsapp-button"
+                        href={`${business.whatsapp}?text=${encodeURIComponent(`Olá! Gostaria de consultar a disponibilidade de ${productName} (${weight}).`)}`}>
+                        Consultar pelo WhatsApp
+                      </a>
+                    </div>
+                    {offset !== 0 && (
+                      <button type="button" className="product-preview"
+                        aria-label={`Selecionar embalagem de ${weight}`}
+                        onClick={event => {
+                          if (event.detail === 0) document.getElementById('next-package')?.focus({ preventScroll: true })
+                          changeProduct(index - activeProduct, true)
+                        }} />
                     )}
-                    <h2>{productName} <span>{weight}</span></h2>
-                    <a className="product-inquiry whatsapp-button"
-                      href={`${business.whatsapp}?text=${encodeURIComponent(`Olá! Gostaria de consultar a disponibilidade de ${productName} (${weight}).`)}`}>
-                      Consultar pelo WhatsApp
-                    </a>
                   </li>
                 )
               })}
@@ -263,7 +288,7 @@ export default function App({ catalog }: { catalog: boolean }) {
                   <path d="M26 16H6m8-8-8 8 8 8" />
                 </svg>
               </button>
-              <button type="button" aria-label="Próxima embalagem" onClick={() => changeProduct(1, true)}>
+              <button type="button" id="next-package" aria-label="Próxima embalagem" onClick={() => changeProduct(1, true)}>
                 <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M6 16h20m-8-8 8 8-8 8" />
                 </svg>
@@ -271,12 +296,19 @@ export default function App({ catalog }: { catalog: boolean }) {
             </div>
           </div>
         </div>
+        <a className="catalog-video-link" href="#video-dikaza">Ver o preparo na Yakisoba Dikaza <span aria-hidden="true">↗</span></a>
       </section>
       <section id="clientes" className="clients" aria-labelledby="clientes-title">
-        <img className="clients-photo" src={asset('clientes-caminhao-makari.png')} width="1600" height="1200" loading="lazy" alt="Caminhão da KarneKeijo com a marca e as embalagens do macarrão Makari na lateral" />
+        <figure className="clients-figure">
+          <div className="clients-photo-frame">
+            <img className="clients-photo" src={asset('clientes-caminhao-makari.png')} width="1600" height="1200" loading="lazy" alt="Marca e embalagens da Makari estampadas no caminhão da KarneKeijo" />
+          </div>
+          <figcaption>Makari na distribuição da KarneKeijo</figcaption>
+        </figure>
         <div className="clients-panel">
           <h2 id="clientes-title" className="text-reveal text-4xl sm:text-5xl">Alguns de nossos clientes</h2>
-          <ul className="mt-7 grid max-w-sm list-none grid-cols-2 gap-3 p-0">
+          <p className="mt-4">Estabelecimentos que trabalham com o macarrão para yakissoba da Makari.</p>
+          <ul className="mt-6 grid max-w-sm list-none grid-cols-2 gap-3 p-0">
             {[
               'KarneKeijo',
               'Marítimos',
@@ -284,7 +316,6 @@ export default function App({ catalog }: { catalog: boolean }) {
               'Chin Arthur',
               'Yakisoba Dikaza',
               'China Dragon',
-              ...(import.meta.env.DEV ? ['caruaru', 'seasa'] : []),
             ].map(name => (
               <li key={name} className="border border-makari/15 bg-white px-3 py-4 text-center font-semibold">{name}</li>
             ))}
@@ -309,17 +340,17 @@ export default function App({ catalog }: { catalog: boolean }) {
         <div id="sobre">
           <p className="eyebrow">SOBRE A MAKARI</p>
           <h2>Macarrão para yakissoba <em>feito no Recife.</em></h2>
-          <p>Makari Massas Alimentícias é uma empresa especializada na fabricação de macarrão para yakisoba, comprometida em oferecer produtos de qualidade, sabor e excelência.</p>
-          <p>Nossa missão é fornecer massas que atendam às necessidades de restaurantes e distribuidores, estabelecendo parcerias sólidas e pautadas pela confiança, responsabilidade e compromisso com nossos clientes.</p>
-          <p>Trabalhamos continuamente para garantir a qualidade de nossos produtos, entendendo que cada massa produzida faz parte de uma experiência que vai além da cozinha: chega aos restaurantes e, finalmente, à mesa de muitas famílias.</p>
-          <p>Acreditamos que qualidade, dedicação e parceria são os ingredientes fundamentais para construir relações duradouras e crescer junto com nossos clientes.</p>
-          <p><strong>MAKARI MASSAS ALIMENTÍCIAS:<br />Da nossa produção à mesa da sua família, qualidade em cada massa</strong></p>
+          <p>A Makari Massas Alimentícias fabrica macarrão para yakissoba no Recife e fornece para restaurantes, cozinhas profissionais e distribuidores.</p>
+          <p>Com embalagens de 500 g, 1 kg e 5 kg, seu estabelecimento pode escolher o formato de acordo com o volume de preparo.</p>
           <a className="text-link dark" href="#embalagens">Ver macarrões</a>
         </div>
         <div id="pedidos" className="where">
           <h2 className="text-reveal">Pedidos e entregas</h2>
-          <p>Fornecemos macarrão para yakissoba em embalagens de 500 g, 1 kg e 5 kg, com entregas para estabelecimentos em toda a Região Metropolitana do Recife e em Caruaru.</p>
-          <p>Informe sua cidade e a quantidade desejada pelo WhatsApp para consultar preços e prazos de entrega.</p>
+          <dl className="order-details">
+            <div><dt>Embalagens</dt><dd>500 g, 1 kg e 5 kg</dd></div>
+            <div><dt>Área de entrega</dt><dd>Região Metropolitana do Recife e Caruaru</dd></div>
+            <div><dt>Para cotar</dt><dd>Informe sua cidade, o tamanho da embalagem e a quantidade desejada. A equipe confirma o preço e o prazo de entrega.</dd></div>
+          </dl>
           <a className="button whatsapp-button" href={whatsappLink('supply')}>Solicitar cotação pelo WhatsApp</a>
         </div>
       </section>
@@ -332,7 +363,7 @@ export default function App({ catalog }: { catalog: boolean }) {
     <footer className="footer">
       <div className="footer-top">
         <a href="#inicio" aria-label="Makari — voltar ao início"><Brand /></a>
-        <p>O seu tempero.<br />A nossa massa.</p>
+        <p>Da nossa produção<br />para a sua cozinha.</p>
         <div>
           <a className="footer-contact" href={business.instagram}>
             <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r=".75" fill="currentColor" stroke="none" /></svg>
@@ -349,7 +380,10 @@ export default function App({ catalog }: { catalog: boolean }) {
           {business.address && (
             <address className="footer-contact">
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>
-              {business.mapsUrl ? <a href={business.mapsUrl}>{business.address}</a> : business.address}
+              <div>
+                {business.address}
+                {business.mapsUrl && <a className="footer-map" href={business.mapsUrl}>Ver no Google Maps</a>}
+              </div>
             </address>
           )}
         </div>
@@ -359,9 +393,9 @@ export default function App({ catalog }: { catalog: boolean }) {
         <a href={catalog ? "#massas" : "#inicio"}>Voltar ao topo</a>
       </div>
     </footer>
-    <a className="whatsapp-float" href={whatsappLink('sample')} aria-label="Peça sua amostra pelo WhatsApp">
+    {showSampleShortcut && <a className="whatsapp-float" href={whatsappLink('sample')} aria-label="Peça sua amostra pelo WhatsApp">
       <span className="whatsapp-float-label">PEÇA SUA AMOSTRA</span>
       <span className="whatsapp-float-icon"><WhatsAppIcon /></span>
-    </a>
+    </a>}
   </>
 }

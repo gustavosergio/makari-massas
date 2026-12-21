@@ -40,7 +40,7 @@ export default function Promotion({ admin = false, demo = false }: { admin?: boo
     if (demo || !configured || admin) return
     let active = true
     api('/rest/v1/rpc/current_campaign', {}).then(rows => { if (active) setCampaign(rows[0] ?? null) })
-      .catch(error => { if (active) setMessage(error.message) }).finally(() => { if (active) setReady(true) })
+      .catch(() => { if (active) setMessage('Não foi possível consultar a campanha agora. Tente novamente mais tarde.') }).finally(() => { if (active) setReady(true) })
     return () => { active = false }
   }, [admin, demo])
   async function refresh(access = token) { setEntries(await api('/rest/v1/entries?select=*&order=created_at.desc&limit=1000', undefined, access)) }
@@ -115,7 +115,7 @@ export default function Promotion({ admin = false, demo = false }: { admin?: boo
           </form>
         </article>)}
       </> : demo ? <button onClick={() => setToken('demo')}>Abrir painel demonstrativo</button> : <form onSubmit={submit}><label>E-mail<input name="email" type="email" autoComplete="username" required /></label><label>Senha<input name="password" type="password" autoComplete="current-password" required /></label><button disabled={busy}>{busy ? 'Entrando…' : 'Entrar no painel'}</button></form>
-      : !ready ? <p role="status">Carregando ação…</p> : !campaign ? <section className="promo-empty"><span className="promo-kicker">EM BREVE</span><h2>Sua próxima compra pode trazer uma surpresa.</h2><p>Estamos preparando a próxima ação Makari. Assim que o prêmio, as datas e o regulamento estiverem definidos, você poderá cadastrar sua nota aqui.</p><div className="promo-rule"><strong>CPF ou CNPJ</strong><p>Pessoas físicas e estabelecimentos poderão participar com uma nota elegível. Uma nota de pelo menos R$ 200 gera um número após conferência.</p></div></section> : receipt ? <section><h2>Inscrição recebida</h2><p>Guarde seu protocolo</p><code>{receipt}</code><p>Sua compra aguarda conferência. O número será liberado após aprovação. O contato será feito pelo telefone informado.</p></section> : <section>
+      : !ready ? <p role="status">Carregando ação…</p> : !campaign ? <section className="promo-empty"><span className="promo-kicker">EM BREVE</span><h2>Sua próxima compra pode trazer uma surpresa.</h2><p>Estamos preparando a próxima ação Makari. Assim que o prêmio, as datas e o regulamento estiverem definidos, você poderá cadastrar sua nota aqui.</p></section> : receipt ? <section><h2>Inscrição recebida</h2><p>Guarde seu protocolo</p><code>{receipt}</code><p>Sua compra aguarda conferência. O número será liberado após aprovação. O contato será feito pelo telefone informado.</p></section> : <section>
         <div className="promo-campaign"><span className="promo-kicker">PARTICIPE COM SUA NOTA</span><h2>{campaign.title}</h2><p>Prêmio — {campaign.prize}</p><p>Para pessoas físicas e empresas. Cadastro sem criar conta.</p></div>
         <p>Período — {new Date(campaign.starts_at).toLocaleString('pt-BR')} até {new Date(campaign.ends_at).toLocaleString('pt-BR')}</p>
         <p>Uma nota de pelo menos R$ 200 gera um número, mesmo que a compra seja de R$ 1.000 ou mais. Cada nota passa por conferência.</p>

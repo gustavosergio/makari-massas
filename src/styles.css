@@ -120,25 +120,37 @@
 }
 .clients {
   display: grid;
-  grid-template-columns: 3fr 2fr;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   align-items: center;
+  gap: clamp(20px, 5vw, 72px);
+  padding: clamp(36px, 6vw, 88px) 7%;
+  background: var(--tinted-surface);
+  color: var(--ink);
 }
+
+.clients-figure { margin: 0; }
+.clients-figure figcaption { margin-top: 10px; font-size: 13px; color: #65534e; }
+.clients-photo-frame { position: relative; aspect-ratio: 760 / 440; overflow: hidden; border-radius: 14px; }
 .clients-photo {
+  position: absolute;
+  max-width: none;
+  width: 210.53%;
   height: auto;
+  left: -37.5%;
+  top: -72.73%;
 }
-.clients-panel {
-  padding: clamp(24px, 5vw, 80px);
-}
+
 @media (max-width: 760px) {
   .clients { grid-template-columns: 1fr; }
 }
+
 .catalog,
-.clients,
 .sample-section { background: var(--red); color: white; }
-.page-content .find-us { background: var(--red); color: white; }
-.page-content .find-us :is(p, .eyebrow, h2 em, .text-link.dark) { color: var(--cream); }
-.page-content .find-us :is(.where, .text-link.dark) { border-color: #ffffff50; }
-.clients-panel li { color: var(--ink); }
+.page-content .find-us { background: var(--cream); color: var(--ink); }
+.page-content .find-us h2 { font-size: clamp(38px, 4vw, 60px); }
+.page-content .find-us :is(p, .text-link.dark) { color: #544440; }
+.page-content .find-us :is(.where, .text-link.dark) { border-color: var(--line); }
+.page-content .find-us p:not(.eyebrow) { max-width: 52ch; }
 .ribbon.makari-ribbon {
   background: var(--red);
   color: white;
@@ -399,12 +411,33 @@
 .product-slide[data-position="next"] { transform: translateX(65%) scale(.8); opacity: .52; }
 .product-slide .product-photo-zoom { width: min(100%, clamp(150px, 29vw, 300px)); border-radius: 8px; overflow: hidden; cursor: zoom-in; }
 .product-slide .product-photo-zoom img { object-fit: contain; }
-.product-slide h2 { font-size: clamp(22px, 3.2vw, 40px); }
-.product-slide h2 span { display: block; margin-top: 6px; color: var(--red); }
+.product-slide-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  width: 100%;
+}
+.product-slide-content h3 { font-size: clamp(22px, 3.2vw, 40px); }
+.product-slide-weight { display: block; margin-top: 6px; color: var(--red); }
 .product-inquiry { padding: 10px 14px; border-radius: 8px; font-size: 13px; }
-.product-format { width: min(100%, clamp(150px, 29vw, 300px)); aspect-ratio: 1; display: grid; place-content: center; padding: 10px; background: var(--tinted-surface); border-radius: 14px; color: var(--red); }
-.product-format span { font: 700 clamp(38px, 8vw, 88px)/1 Georgia, serif; }
-.product-format p { margin-top: 8px; font-size: clamp(11px, 1.5vw, 15px); }
+.product-foodservice {
+  max-width: 20ch;
+  color: var(--red);
+  font-size: clamp(13px, 1.8vw, 20px);
+  font-weight: 700;
+}
+.product-slide:not([data-position="current"]) :is(.product-slide-name, .product-inquiry) { display: none; }
+.product-preview {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+.product-preview:focus-visible { outline-offset: -5px; }
 .product-controls {
   position: absolute;
   z-index: 3;
@@ -501,4 +534,34 @@
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.catalog-video-link {
+  display: table;
+  margin: 18px auto 0;
+  padding: 8px 4px;
+  color: var(--red);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.order-details { display: grid; gap: 17px; margin: 24px 0; }
+.order-details div { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.order-details dt { font-weight: 700; }
+.order-details dd { margin: 5px 0 0; color: #544440; line-height: 1.55; }
+
+.footer-top > div address.footer-contact .footer-map {
+  display: inline-block;
+  width: auto;
+  margin-top: 6px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  .whatsapp-float-icon { width: 46px; }
+  .whatsapp-float-icon svg { width: 27px; height: 27px; }
+  .whatsapp-float-label { max-width: 12ch; text-align: center; }
+  .footer { padding-bottom: 100px; }
 }
