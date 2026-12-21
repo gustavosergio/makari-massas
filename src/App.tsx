@@ -3,14 +3,22 @@ import { business, whatsappLink } from './business'
 
 const asset = (file: string) => `${import.meta.env.BASE_URL}images/${file}`
 
+const videos = [
+  { file: 'yakissoba-abertura.mp4', poster: 'yakissoba-capa.jpg', source: 'Teichi Temakeria' },
+  { file: 'yakissoba-dikaza.mp4', poster: 'yakissoba-dikaza-capa.jpg', source: 'Yakisoba Dikaza' },
+]
+
 function Brand() {
   return <img className="brand-logo" src={asset('logo-makari.png')} alt="" width="150" height="150" />
 }
 export default function App() {
   const [menu, setMenu] = useState(false)
   const [playHeroVideo, setPlayHeroVideo] = useState(false)
-  const [heroVideoFailed, setHeroVideoFailed] = useState(false)
-  const [catalogVideoFailed, setCatalogVideoFailed] = useState(false)
+  const [activeVideo, setActiveVideo] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const [failedVideo, setFailedVideo] = useState<string>()
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const video = videos[activeVideo]!
   const photoDialog = useRef<HTMLDialogElement>(null)
   const [hoverZoom, setHoverZoom] = useState<{ src: string; x: number; y: number } | null>(null)
   const [zoomPhoto, setZoomPhoto] = useState<{ src: string; label: string } | null>(null)
@@ -68,20 +76,38 @@ export default function App() {
     <main id="conteudo" className="page-content">
       <section className="hero">
         <div className="hero-image">
-          <figure className="hero-video">
+          <figure className="hero-video" aria-label="Vídeos de apresentação do yakissoba">
             <div className="hero-video-frame">
-              {playHeroVideo && !heroVideoFailed ? (
-                <video autoPlay muted loop playsInline preload="metadata"
-                  width="720" height="1280"
-                  poster={asset('yakissoba-capa.jpg')}
-                  src={asset('yakissoba-abertura.mp4')}
-                  aria-label="Vídeo de yakissoba"
-                  onError={() => setHeroVideoFailed(true)} />
+              {failedVideo === video.file ? (
+                <img src={asset(video.poster)} width="720" height="1280" alt={`Yakissoba preparado por ${video.source}`} />
               ) : (
-                <img src={asset('yakissoba-capa.jpg')} width="720" height="1280" fetchPriority="high" alt="Yakissoba servido em um prato" />
+                <video key={video.file} ref={videoRef} autoPlay={playHeroVideo} muted loop playsInline preload={playHeroVideo ? 'metadata' : 'none'}
+                  width="720" height="1280" poster={asset(video.poster)} src={asset(video.file)}
+                  aria-label={`Vídeo de yakissoba de ${video.source}`}
+                  onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+                  onError={() => { setPlaying(false); setFailedVideo(video.file) }} />
               )}
             </div>
-            <figcaption>Vídeo fornecido por Teichi Temakeria</figcaption>
+            <figcaption className="video-carousel-controls">
+              <div className="video-carousel-options" role="group" aria-label="Escolher vídeo">
+                {videos.map(({ file, source }, index) => (
+                  <button key={file} type="button" aria-pressed={activeVideo === index}
+                    onClick={() => { if (activeVideo !== index) { setPlaying(false); setActiveVideo(index) } }}>
+                    {source}
+                  </button>
+                ))}
+              </div>
+              {failedVideo !== video.file && (
+                <button type="button" onClick={() => {
+                  const player = videoRef.current
+                  if (!player) return
+                  if (player.paused) void player.play().catch(() => setPlaying(false))
+                  else player.pause()
+                }}>
+                  {playing ? 'Pausar' : 'Reproduzir'}
+                </button>
+              )}
+            </figcaption>
           </figure>
         </div>
         <div className="hero-content">
@@ -101,7 +127,7 @@ export default function App() {
       </div>
       <section id="massas" className="section-space catalog" aria-labelledby="massas-title">
         <h2 id="massas-title" className="text-reveal mb-8 border-b border-white/35 pb-5 text-4xl sm:text-5xl">Macarrão para yakissoba</h2>
-        <div className="catalog-products grid items-center gap-8 lg:grid-cols-2">
+        <div className="catalog-products mx-auto max-w-4xl">
         <ul className="m-0 grid list-none grid-cols-1 gap-5 p-0 text-stone-900 sm:grid-cols-2">
           {[
             { name: 'Macarrão para yakissoba', weight: '500 g', photo: asset('makari-yakissoba-500g.png') },
@@ -139,21 +165,6 @@ export default function App() {
             </li>
           ))}
         </ul>
-        {hoverZoom && <div className="product-zoom-preview" aria-hidden="true" style={{ backgroundImage: `url(${hoverZoom.src})`, backgroundPosition: `${hoverZoom.x}% ${hoverZoom.y}%` }} />}
-        <figure className="catalog-video hero-video">
-          <div className="hero-video-frame">
-            {playHeroVideo && !catalogVideoFailed ? (
-              <video autoPlay muted loop playsInline preload="metadata" width="720" height="1280"
-                poster={asset('yakissoba-dikaza-capa.jpg')} src={asset('yakissoba-dikaza.mp4')}
-                aria-label="Vídeo de yakisoba da Yakisoba Dikaza"
-                onError={() => setCatalogVideoFailed(true)} />
-            ) : (
-              <img src={asset('yakissoba-dikaza-capa.jpg')} width="720" height="1280"
-                loading="lazy" alt="Prato de yakisoba da Yakisoba Dikaza" />
-            )}
-          </div>
-          <figcaption>Vídeo fornecido por Yakisoba Dikaza</figcaption>
-        </figure>
         </div>
       </section>
       <section id="clientes" className="clients" aria-labelledby="clientes-title">
