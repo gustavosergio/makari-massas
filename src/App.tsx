@@ -22,17 +22,41 @@ function WhatsAppIcon() {
 function Brand() {
   return <img className="brand-logo" src={asset('logo-makari.png')} alt="" width="150" height="150" />
 }
-function ShowcaseVideo({ video, autoPlay }: { video: (typeof videos)[number]; autoPlay: boolean }) {
+function ShowcaseVideo({ video, autoPlay, startInView = false }: {
+  video: (typeof videos)[number]
+  autoPlay: boolean
+  startInView?: boolean
+}) {
   const [playing, setPlaying] = useState(false)
   const [failedVideo, setFailedVideo] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const figureRef = useRef<HTMLElement>(null)
+  const [readyToPlay, setReadyToPlay] = useState(!startInView)
+  const autoplayEnabled = autoPlay && readyToPlay
+
+  useEffect(() => {
+    const figure = figureRef.current
+    if (!startInView || !figure) return
+    if (!('IntersectionObserver' in window)) {
+      setReadyToPlay(true)
+      return
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return
+      setReadyToPlay(true)
+      observer.disconnect()
+    })
+    observer.observe(figure)
+    return () => observer.disconnect()
+  }, [startInView])
+
   return (
-    <figure className="hero-video" aria-label={`Apresentação do yakissoba de ${video.source}`}>
+    <figure ref={figureRef} className="hero-video" aria-label={`Apresentação do yakissoba de ${video.source}`}>
       <div className="hero-video-frame">
         {failedVideo ? (
           <img src={asset(video.poster)} width="720" height="1280" alt={`Yakissoba preparado por ${video.source}`} />
         ) : (
-          <video ref={videoRef} autoPlay={autoPlay} muted loop playsInline preload={autoPlay ? 'metadata' : 'none'}
+          <video ref={videoRef} autoPlay={autoplayEnabled} muted loop playsInline preload={autoplayEnabled ? 'metadata' : 'none'}
             width="720" height="1280" poster={asset(video.poster)} src={asset(video.file)}
             aria-label={`Vídeo de yakissoba de ${video.source}`}
             onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
@@ -298,10 +322,6 @@ export default function App({ catalog }: { catalog: boolean }) {
             </div>
           </div>
         </div>
-        <section className="catalog-media" aria-labelledby="home-video-dikaza-title">
-          <h2 id="home-video-dikaza-title" className="mb-5 text-3xl sm:text-4xl">Yakisoba Dikaza</h2>
-          <ShowcaseVideo video={videos[1]!} autoPlay={carouselVisible && playHeroVideo} />
-        </section>
       </section>
       <section id="clientes" className="clients" aria-labelledby="clientes-title">
         <figure className="clients-figure">
@@ -339,7 +359,7 @@ export default function App({ catalog }: { catalog: boolean }) {
           </a>
         </div>
       </section>
-      <section className="find-us section-space">
+      <section className="find-us about-with-video section-space">
         <div id="sobre">
           <p className="eyebrow">SOBRE A MAKARI</p>
           <h2>Macarrão para yakissoba <em>feito no Recife.</em></h2>
@@ -347,6 +367,10 @@ export default function App({ catalog }: { catalog: boolean }) {
           <p>Com embalagens de 500 g, 1 kg e 5 kg, seu estabelecimento pode escolher o formato de acordo com o volume de preparo.</p>
           <a className="text-link dark" href="#embalagens">Ver macarrões</a>
         </div>
+        <section className="about-media" aria-labelledby="home-video-dikaza-title">
+          <h3 id="home-video-dikaza-title">Yakisoba Dikaza</h3>
+          <ShowcaseVideo video={videos[1]!} autoPlay={playHeroVideo} startInView />
+        </section>
         <div id="pedidos" className="where">
           <h2 className="text-reveal">Pedidos e entregas</h2>
           <dl className="order-details">

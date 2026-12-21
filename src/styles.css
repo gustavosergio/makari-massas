@@ -528,8 +528,6 @@
   stroke-linejoin: round;
 }
 
-.catalog-showcase .video-carousel-controls { color: var(--ink); }
-.catalog-showcase .video-carousel-controls button { color: var(--cream); }
 
 .order-details { display: grid; gap: 17px; margin: 24px 0; }
 .order-details div { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
@@ -549,4 +547,31 @@
   .whatsapp-float-icon svg { width: 27px; height: 27px; }
   .whatsapp-float-label { max-width: 12ch; text-align: center; }
   .footer { padding-bottom: 100px; }
+}
+
+.page-content .about-with-video {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 6vw, 86px);
+}
+
+.about-media {
+  width: min(100%, 300px);
+  margin-inline: auto;
+}
+.about-media h3 { margin-bottom: 14px; color: var(--red); font-size: clamp(28px, 3vw, 38px); }
+.about-media .hero-video-frame { border-radius: 10px; }
+.about-media .video-carousel-controls { color: var(--ink); }
+.about-media .video-carousel-controls button { color: var(--cream); }
+
+.about-with-video .where {
+  grid-column: 1 / -1;
+  padding: clamp(24px, 4vw, 52px) 0 0;
+  border-left: 0;
+  border-top: 1px solid var(--line);
+}
+.about-with-video .order-details { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+
+@media (max-width: 760px) {
+  .page-content .about-with-video, .about-with-video .order-details { grid-template-columns: 1fr; }
 }
