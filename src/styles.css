@@ -358,40 +358,21 @@
   color: var(--cream);
 }
 
-.video-playback-surface {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  width: 100%;
-  background: transparent;
+.hero-video-frame video { cursor: pointer; }
+
+.video-playback-control {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
   border: 0;
+  background: transparent;
+  color: inherit;
   cursor: pointer;
 }
 
-.video-playback-surface:focus-visible { outline-offset: -5px; }
-
-.video-playback-icon {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  inset: 50% auto auto 50%;
-  width: 50px;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: #211716a8;
-  color: white;
-}
-
-.video-playback-icon svg { width: 24px; height: 24px; }
-
-.video-playback-surface[data-playing="true"] .video-playback-icon {
-  inset: auto 10px 10px auto;
-  width: 32px;
-  transform: none;
-}
-
-.video-playback-surface[data-playing="true"] svg { width: 17px; height: 17px; }
+.video-playback-control svg { width: 20px; height: 20px; }
 
 .catalog-layout { max-width: 1100px; margin-inline: auto; }
 

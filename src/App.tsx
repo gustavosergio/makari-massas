@@ -50,6 +50,13 @@ function ShowcaseVideo({ video, autoPlay, startInView = false }: {
     return () => observer.disconnect()
   }, [startInView])
 
+  function togglePlayback() {
+    const player = videoRef.current
+    if (!player) return
+    if (player.paused) void player.play().catch(() => setPlaying(false))
+    else player.pause()
+  }
+
   return (
     <figure ref={figureRef} className="hero-video" aria-label={`Apresentação do yakissoba de ${video.source}`}>
       <div className="hero-video-frame">
@@ -59,28 +66,22 @@ function ShowcaseVideo({ video, autoPlay, startInView = false }: {
           <video ref={videoRef} autoPlay={autoplayEnabled} muted loop playsInline preload={autoplayEnabled ? 'metadata' : 'none'}
             width="720" height="1280" poster={asset(video.poster)} src={asset(video.file)}
             aria-label={`Vídeo de yakissoba de ${video.source}`}
+            onClick={togglePlayback}
             onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
             onError={() => { setPlaying(false); setFailedVideo(true) }} />
-        )}
-        {!failedVideo && (
-          <button type="button" className="video-playback-surface" data-playing={playing}
-            aria-label={`${playing ? 'Pausar' : 'Reproduzir'} vídeo de ${video.source}`}
-            onClick={() => {
-              const player = videoRef.current
-              if (!player) return
-              if (player.paused) void player.play().catch(() => setPlaying(false))
-              else player.pause()
-            }}>
-            <span className="video-playback-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                {playing ? <path d="M8 5h3v14H8z M14 5h3v14h-3z" /> : <path d="M9 5l11 7-11 7z" />}
-              </svg>
-            </span>
-          </button>
         )}
       </div>
       <figcaption className="video-carousel-controls">
         <span>Vídeo fornecido por {video.source}</span>
+        {!failedVideo && (
+          <button type="button" className="video-playback-control"
+            aria-label={`${playing ? 'Pausar' : 'Reproduzir'} vídeo de ${video.source}`}
+            onClick={togglePlayback}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+              {playing ? <path d="M8 5h3v14H8z M14 5h3v14h-3z" /> : <path d="M9 5l11 7-11 7z" />}
+            </svg>
+          </button>
+        )}
       </figcaption>
     </figure>
   )
