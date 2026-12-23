@@ -62,19 +62,19 @@ function ShowcaseVideo({ video, autoPlay, startInView = false }: {
             onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
             onError={() => { setPlaying(false); setFailedVideo(true) }} />
         )}
+        {!failedVideo && (
+          <button type="button" className="video-playback-surface"
+            aria-label={`${playing ? 'Pausar' : 'Reproduzir'} vídeo de ${video.source}`}
+            onClick={() => {
+              const player = videoRef.current
+              if (!player) return
+              if (player.paused) void player.play().catch(() => setPlaying(false))
+              else player.pause()
+            }} />
+        )}
       </div>
       <figcaption className="video-carousel-controls">
         <span>Vídeo fornecido por {video.source}</span>
-        {!failedVideo && (
-          <button type="button" onClick={() => {
-            const player = videoRef.current
-            if (!player) return
-            if (player.paused) void player.play().catch(() => setPlaying(false))
-            else player.pause()
-          }}>
-            {playing ? 'Pausar' : 'Reproduzir'}
-          </button>
-        )}
       </figcaption>
     </figure>
   )
